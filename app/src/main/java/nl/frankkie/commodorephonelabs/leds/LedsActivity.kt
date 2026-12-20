@@ -31,6 +31,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -49,11 +51,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import nl.frankkie.commodorephonelabs.R
 import nl.frankkie.commodorephonelabs.ui.theme.CommodorePhoneLabsTheme
 import kotlin.math.roundToInt
 
@@ -72,8 +76,8 @@ class LedsActivity : ComponentActivity() {
             CommodorePhoneLabsTheme {
                 LedsScreen(
                     state = controller.uiState,
-                    onBack = { finish() },
                     onRefreshDiagnostics = { controller.refreshDiagnostics() },
+                    onDismissDiagnostics = { controller.dismissDiagnostics() },
                     onSetChannelBrightness = { channel, brightness ->
                         controller.setChannelBrightness(channel, brightness)
                     },
@@ -98,8 +102,8 @@ class LedsActivity : ComponentActivity() {
 @Composable
 private fun LedsScreen(
     state: LedsUiState,
-    onBack: () -> Unit,
     onRefreshDiagnostics: () -> Unit,
+    onDismissDiagnostics: () -> Unit,
     onSetChannelBrightness: (LedChannel, Int) -> Unit,
     onToggleChannel: (LedChannel) -> Unit,
     onTurnAllOn: (Int) -> Unit,
@@ -143,11 +147,14 @@ private fun LedsScreen(
                 .fillMaxWidth()
                 .widthIn(max = 520.dp)
 
-            HardwareStatusCard(
-                state = state,
-                onRefreshDiagnostics = onRefreshDiagnostics,
-                modifier = cardModifier
-            )
+            if (state.diagnostics?.isVisible == true) {
+                HardwareStatusCard(
+                    state = state,
+                    onDismissDiagnostics = onDismissDiagnostics,
+                    onRefreshDiagnostics = onRefreshDiagnostics,
+                    modifier = cardModifier
+                )
+            }
 
             LedPreviewAndQuickActionsCard(
                 brightnessByChannel = state.brightnessByChannel,
@@ -183,6 +190,7 @@ private fun LedsScreen(
 private fun HardwareStatusCard(
     state: LedsUiState,
     onRefreshDiagnostics: () -> Unit,
+    onDismissDiagnostics: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showDetails by rememberSaveable { mutableStateOf(false) }
@@ -245,6 +253,12 @@ private fun HardwareStatusCard(
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp
+                    )
+                }
+                IconButton(onClick = onDismissDiagnostics) {
+                    Icon(
+                        painter = painterResource(R.drawable.close_small),
+                        contentDescription = "close"
                     )
                 }
             }
@@ -359,7 +373,7 @@ private fun LedPreviewAndQuickActionsCard(
     ElevatedCard(modifier = modifier) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -385,7 +399,7 @@ private fun LedPreviewAndQuickActionsCard(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xFF15161A))
-                    .padding(vertical = 16.dp, horizontal = 10.dp)
+                    .padding(vertical = 16.dp, horizontal = 8.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -407,11 +421,11 @@ private fun LedPreviewAndQuickActionsCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                OutlinedButton(
                     onClick = { onTurnAllOn(LedChannel.MAX_BRIGHTNESS) },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Alles aan", maxLines = 1)
+                    Text("Aan", maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = { onTurnAllOn(128) },
@@ -423,7 +437,7 @@ private fun LedPreviewAndQuickActionsCard(
                     onClick = onTurnAllOff,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Alles uit", maxLines = 1)
+                    Text("Uit", maxLines = 1)
                 }
             }
         }

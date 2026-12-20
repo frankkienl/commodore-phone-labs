@@ -46,6 +46,7 @@ enum class HardwareStatus {
 }
 
 data class LedDiagnostics(
+    val isVisible: Boolean,
     val driverPath: String,
     val regPath: String,
     val sysLedsExists: Boolean,

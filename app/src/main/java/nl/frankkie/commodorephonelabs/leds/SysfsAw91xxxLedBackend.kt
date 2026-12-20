@@ -76,6 +76,7 @@ class SysfsAw91xxxLedBackend(
         }
 
         return LedDiagnostics(
+            isVisible = true,
             driverPath = driverDir.path,
             regPath = regFile.path,
             sysLedsExists = sysLedsExists,

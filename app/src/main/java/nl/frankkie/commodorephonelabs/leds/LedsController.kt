@@ -66,6 +66,10 @@ class LedsController(
         }
     }
 
+    fun dismissDiagnostics() {
+        uiState = uiState.copy(diagnostics = uiState.diagnostics?.copy(isVisible = false))
+    }
+
     fun setChannelBrightness(channel: LedChannel, brightness: Int) {
         stopAnimationInternal(turnOff = false)
         val clamped = LedChannel.clampBrightness(brightness)
