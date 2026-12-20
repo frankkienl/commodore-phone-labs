@@ -52,7 +52,12 @@ class FavoritesStorage(context: Context) {
         Favorite(id = "default-wiki", title = "Wikipedia", url = "https://nl.wikipedia.org"),
         Favorite(id = "default-nos", title = "NOS", url = "https://nos.nl"),
         Favorite(id = "default-github", title = "GitHub", url = "https://github.com"),
-        Favorite(id = "default-maps", title = "Maps", url = "https://maps.google.com")
+        Favorite(id = "default-maps", title = "Maps", url = "https://maps.google.com"),
+        Favorite(
+            id = "default-github-frankkie",
+            title = "Maps",
+            url = "https://github.com/frankkie/commodore-phone-labs"
+        )
     )
 
     companion object {
