@@ -55,8 +55,8 @@ class FavoritesStorage(context: Context) {
         Favorite(id = "default-maps", title = "Maps", url = "https://maps.google.com"),
         Favorite(
             id = "default-github-frankkie",
-            title = "Maps",
-            url = "https://github.com/frankkie/commodore-phone-labs"
+            title = "Github",
+            url = "https://github.com/frankkienl/commodore-phone-labs"
         )
     )
 
