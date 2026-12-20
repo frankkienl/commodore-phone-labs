@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +42,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -78,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.delay
 
 @Composable
 fun BrowserScreen(
@@ -85,8 +88,10 @@ fun BrowserScreen(
     onToggleImmersive: (Boolean) -> Unit
 ) {
     val activeTab = controller.activeTab
+    val activeBanner = controller.downloadManager.activeBanner
     var isEditingUrl by remember { mutableStateOf(false) }
     var showTabSwitcher by remember { mutableStateOf(false) }
+    var showDownloadsDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var editingFavorite by remember { mutableStateOf<Favorite?>(null) }
     var showAddFavoriteDialog by remember { mutableStateOf(false) }
@@ -94,8 +99,18 @@ fun BrowserScreen(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    BackHandler(enabled = isEditingUrl || showTabSwitcher || !activeTab.isHome) {
+    LaunchedEffect(activeBanner?.id) {
+        if (activeBanner != null) {
+            delay(5_000L)
+            if (controller.downloadManager.activeBanner?.id == activeBanner.id) {
+                controller.downloadManager.dismissBanner()
+            }
+        }
+    }
+
+    BackHandler(enabled = isEditingUrl || showTabSwitcher || showDownloadsDialog || !activeTab.isHome) {
         when {
+            showDownloadsDialog -> showDownloadsDialog = false
             showTabSwitcher -> showTabSwitcher = false
             isEditingUrl -> {
                 isEditingUrl = false
@@ -110,7 +125,9 @@ fun BrowserScreen(
         .fillMaxSize()
         .background(MaterialTheme.colorScheme.background)
         .let { mod ->
-            if (controller.isImmersive) mod else mod.statusBarsPadding().navigationBarsPadding()
+            if (controller.isImmersive) mod else mod
+                .statusBarsPadding()
+                .navigationBarsPadding()
         }
         .imePadding()
 
@@ -155,6 +172,7 @@ fun BrowserScreen(
                     onForward = { controller.goForward() },
                     onReloadOrStop = { controller.reloadOrStop() },
                     onToggleFavorite = { controller.toggleCurrentPageFavorite() },
+                    onDownloadsClick = { showDownloadsDialog = true },
                     onHideBar = { controller.isBarVisible = false },
                     onToggleImmersive = {
                         val next = !controller.isImmersive
@@ -216,8 +234,72 @@ fun BrowserScreen(
                         }
                     }
                 }
+
+                if (activeBanner != null) {
+                    DownloadBannerBar(
+                        banner = activeBanner,
+                        onOpen = {
+                            val id = activeBanner.downloadId
+                            controller.downloadManager.dismissBanner()
+                            if (id != null) {
+                                controller.downloadManager.openDownloadById(id)
+                            }
+                        },
+                        onDismiss = { controller.downloadManager.dismissBanner() },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(horizontal = 8.dp, vertical = 8.dp)
+                    )
+                }
             }
         }
+    }
+
+    if (showDownloadsDialog) {
+        DownloadsDialog(
+            downloads = controller.downloadManager.downloads,
+            onOpenDownload = { item ->
+                showDownloadsDialog = false
+                controller.downloadManager.openDownloadedFile(item)
+            },
+            onOpenSystemDownloads = {
+                showDownloadsDialog = false
+                controller.downloadManager.openSystemDownloadsFolder()
+            },
+            onDismiss = { showDownloadsDialog = false }
+        )
+    }
+
+    controller.pendingImageDownloadUrl?.let { imageUrl ->
+        AlertDialog(
+            onDismissRequest = { controller.dismissImageDownloadPrompt() },
+            title = {
+                Text(
+                    text = "Afbeelding downloaden",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            text = {
+                Text(
+                    text = DownloadUtils.resolveFileName(imageUrl),
+                    fontSize = 12.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { controller.downloadImage(imageUrl) }) {
+                    Text("Downloaden")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { controller.dismissImageDownloadPrompt() }) {
+                    Text("Annuleer")
+                }
+            }
+        )
     }
 
     if (showTabSwitcher) {
@@ -285,6 +367,7 @@ private fun CompactAddressBar(
     onForward: () -> Unit,
     onReloadOrStop: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onDownloadsClick: () -> Unit,
     onHideBar: () -> Unit,
     onToggleImmersive: () -> Unit
 ) {
@@ -488,6 +571,20 @@ private fun CompactAddressBar(
                                     }
                                 )
                             }
+                            DropdownMenuItem(
+                                text = { Text("Downloads", fontSize = 13.sp) },
+                                leadingIcon = {
+                                    Icon(
+                                        BrowserIcons.Download,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                onClick = {
+                                    onMenuExpandedChange(false)
+                                    onDownloadsClick()
+                                }
+                            )
                             DropdownMenuItem(
                                 text = {
                                     Text(
@@ -1063,6 +1160,242 @@ private fun FavoriteEditorDialog(
             }
         }
     )
+}
+
+@Composable
+private fun DownloadBannerBar(
+    banner: DownloadBanner,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val containerColor = if (banner.isError) {
+        MaterialTheme.colorScheme.errorContainer
+    } else {
+        MaterialTheme.colorScheme.inverseSurface
+    }
+    val contentColor = if (banner.isError) {
+        MaterialTheme.colorScheme.onErrorContainer
+    } else {
+        MaterialTheme.colorScheme.inverseOnSurface
+    }
+
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = containerColor,
+        shadowElevation = 4.dp,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
+        ) {
+            Icon(
+                imageVector = BrowserIcons.Download,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = banner.message,
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = contentColor,
+                modifier = Modifier.weight(1f)
+            )
+            if (banner.canOpen && banner.downloadId != null) {
+                Text(
+                    text = "Openen",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (banner.isError) contentColor else MaterialTheme.colorScheme.inversePrimary,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable(onClick = onOpen)
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                )
+            }
+            CompactIconButton(
+                onClick = onDismiss,
+                contentDescription = "Sluiten"
+            ) {
+                Icon(
+                    imageVector = BrowserIcons.Close,
+                    contentDescription = "Sluiten",
+                    tint = contentColor,
+                    modifier = Modifier.size(15.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DownloadsDialog(
+    downloads: List<BrowserDownloadItem>,
+    onOpenDownload: (BrowserDownloadItem) -> Unit,
+    onOpenSystemDownloads: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 4.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 16.dp)
+                .heightIn(max = 360.dp)
+        ) {
+            Column(modifier = Modifier.padding(10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Downloads (${downloads.size})",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Surface(
+                            onClick = onOpenSystemDownloads,
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = "Map",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                        CompactIconButton(
+                            onClick = onDismiss,
+                            contentDescription = "Sluiten"
+                        ) {
+                            Icon(
+                                imageVector = BrowserIcons.Close,
+                                contentDescription = "Sluiten",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(6.dp))
+                HorizontalDivider(thickness = 0.5.dp)
+                Spacer(Modifier.height(6.dp))
+
+                if (downloads.isEmpty()) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 18.dp)
+                    ) {
+                        Text(
+                            text = "Nog geen downloads",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TextButton(onClick = onOpenSystemDownloads) {
+                            Text("Downloads-map openen", fontSize = 12.sp)
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(downloads, key = { it.id }) { item ->
+                            val sizeLabel = DownloadUtils.formatFileSize(item.totalBytes)
+                            val statusText = when (item.status) {
+                                DownloadStatus.IN_PROGRESS -> "Bezig met downloaden..."
+                                DownloadStatus.COMPLETED -> if (sizeLabel.isNotEmpty()) {
+                                    "Voltooid • $sizeLabel"
+                                } else {
+                                    "Voltooid"
+                                }
+
+                                DownloadStatus.FAILED -> item.errorMessage ?: "Mislukt"
+                            }
+
+                            Surface(
+                                onClick = {
+                                    if (item.status == DownloadStatus.COMPLETED) {
+                                        onOpenDownload(item)
+                                    }
+                                },
+                                enabled = item.status == DownloadStatus.COMPLETED,
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 7.dp)
+                                ) {
+                                    if (item.status == DownloadStatus.IN_PROGRESS) {
+                                        CircularProgressIndicator(
+                                            strokeWidth = 2.dp,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = BrowserIcons.Download,
+                                            contentDescription = null,
+                                            tint = if (item.status == DownloadStatus.FAILED) {
+                                                MaterialTheme.colorScheme.error
+                                            } else {
+                                                MaterialTheme.colorScheme.primary
+                                            },
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = item.fileName,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = statusText,
+                                            fontSize = 10.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            color = if (item.status == DownloadStatus.FAILED) {
+                                                MaterialTheme.colorScheme.error
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

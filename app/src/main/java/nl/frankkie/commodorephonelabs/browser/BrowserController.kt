@@ -22,6 +22,7 @@ class BrowserController(
 ) {
     private val favoritesStorage = FavoritesStorage(context)
     private val webViews = mutableMapOf<String, WebView>()
+    val downloadManager = BrowserDownloadManager(context)
 
     val tabs = mutableStateListOf(BrowserTabState())
     var activeTabIndex by mutableIntStateOf(0)
@@ -36,6 +37,7 @@ class BrowserController(
 
     var isBarVisible by mutableStateOf(true)
     var isImmersive by mutableStateOf(false)
+    var pendingImageDownloadUrl by mutableStateOf<String?>(null)
 
     fun getOrCreateWebView(tabId: String): WebView {
         return webViews.getOrPut(tabId) { createWebView(tabId) }
@@ -68,6 +70,40 @@ class BrowserController(
                 setAcceptThirdPartyCookies(createdWebView, true)
             }
 
+            downloadManager.attachToWebView(createdWebView)
+            setDownloadListener { url, userAgent, contentDisposition, mimetype, contentLength ->
+                updateTab(tabId) { current ->
+                    current.copy(isLoading = false, progress = 100)
+                }
+                downloadManager.startDownload(
+                    webView = createdWebView,
+                    url = url,
+                    userAgent = userAgent,
+                    contentDisposition = contentDisposition,
+                    mimeType = mimetype,
+                    contentLength = contentLength,
+                    referer = createdWebView.url
+                )
+            }
+
+            setOnLongClickListener {
+                val hitResult = createdWebView.hitTestResult
+                val extra = hitResult.extra?.trim()
+                val isImage = hitResult.type == WebView.HitTestResult.IMAGE_TYPE ||
+                        hitResult.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+                if (isImage && !extra.isNullOrBlank() && (
+                            extra.startsWith("http://", ignoreCase = true) ||
+                                    extra.startsWith("https://", ignoreCase = true) ||
+                                    extra.startsWith("data:", ignoreCase = true)
+                            )
+                ) {
+                    pendingImageDownloadUrl = extra
+                    true
+                } else {
+                    false
+                }
+            }
+
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
@@ -75,7 +111,7 @@ class BrowserController(
                 ): Boolean {
                     val uri = request?.url ?: return false
                     val scheme = uri.scheme?.lowercase().orEmpty()
-                    if (scheme == "http" || scheme == "https" || scheme == "about" || scheme == "data") {
+                    if (scheme == "http" || scheme == "https" || scheme == "about" || scheme == "data" || scheme == "blob") {
                         return false
                     }
                     return try {
@@ -339,6 +375,24 @@ class BrowserController(
         return a.trimEnd('/').equals(b.trimEnd('/'), ignoreCase = true)
     }
 
+    fun downloadImage(imageUrl: String) {
+        pendingImageDownloadUrl = null
+        val activeWebView = webViews[activeTab.id]
+        downloadManager.startDownload(
+            webView = activeWebView,
+            url = imageUrl,
+            userAgent = activeWebView?.settings?.userAgentString,
+            contentDisposition = null,
+            mimeType = null,
+            contentLength = -1L,
+            referer = activeWebView?.url
+        )
+    }
+
+    fun dismissImageDownloadPrompt() {
+        pendingImageDownloadUrl = null
+    }
+
     fun onPause() {
         webViews[activeTab.id]?.onPause()
     }
@@ -349,12 +403,14 @@ class BrowserController(
 
     fun destroy() {
         webViews.keys.toList().forEach { destroyWebView(it) }
+        downloadManager.destroy()
     }
 
     private fun destroyWebView(tabId: String) {
         val webView = webViews.remove(tabId) ?: return
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.stopLoading()
+        downloadManager.detachFromWebView(webView)
         webView.webChromeClient = null
         webView.destroy()
     }
