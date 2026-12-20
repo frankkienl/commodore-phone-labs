@@ -56,6 +56,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import nl.frankkie.commodorephonelabs.R
 import nl.frankkie.commodorephonelabs.ui.theme.CommodorePhoneLabsTheme
@@ -372,7 +373,7 @@ private fun LedPreviewAndQuickActionsCard(
 ) {
     ElevatedCard(modifier = modifier) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
@@ -397,9 +398,9 @@ private fun LedPreviewAndQuickActionsCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(Color(0xFF15161A))
-                    .padding(vertical = 16.dp, horizontal = 8.dp)
+                    .padding(vertical = 6.dp, horizontal = 6.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -456,7 +457,7 @@ private fun LedIndicator(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
@@ -499,7 +500,7 @@ private fun LedIndicator(
         }
         Text(
             text = channel.displayName,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
             color = Color(0xFFDADCE0)
         )
         Text(
@@ -520,7 +521,7 @@ private fun LedSlidersCard(
 ) {
     ElevatedCard(modifier = modifier) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
@@ -618,7 +619,7 @@ private fun AnimationsCard(
 ) {
     ElevatedCard(modifier = modifier) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
