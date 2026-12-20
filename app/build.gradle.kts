@@ -13,8 +13,14 @@ android {
         applicationId = "nl.frankkie.commodorephonelabs"
         minSdk = 35
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        val baseVersionName = "1.0"
+        val ciBuildNumber = (
+                providers.environmentVariable("APP_BUILD_NUMBER").orNull?.toIntOrNull()
+                    ?: providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull()
+                )?.takeIf { it > 0 }
+        versionCode = ciBuildNumber ?: 1
+        versionName =
+            if (ciBuildNumber != null) "$baseVersionName-build.$ciBuildNumber" else baseVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
