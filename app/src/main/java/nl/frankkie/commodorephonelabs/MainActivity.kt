@@ -22,19 +22,23 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import nl.frankkie.commodorephonelabs.leds.LedsActivity
 import nl.frankkie.commodorephonelabs.ui.theme.CommodorePhoneLabsTheme
 import nl.frankkie.commodorephonelabs.updater.AppUpdateController
 import nl.frankkie.commodorephonelabs.updater.AppVersion
@@ -75,6 +79,10 @@ class MainActivity : ComponentActivity() {
                         val browserIntent = Intent(this@MainActivity, BrowserActivity::class.java)
                         startActivity(browserIntent)
                     },
+                    onOpenLeds = {
+                        val ledsIntent = Intent(this@MainActivity, LedsActivity::class.java)
+                        startActivity(ledsIntent)
+                    },
                     onCheckForUpdates = { updateController.checkForUpdates() },
                     onDownloadAndInstall = { updateController.startDownloadAndInstall() },
                     onCancelDownload = { updateController.cancelDownload() },
@@ -85,16 +93,30 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainScreen(
     updateState: UpdateUiState,
     onOpenBrowser: () -> Unit,
+    onOpenLeds: () -> Unit,
     onCheckForUpdates: () -> Unit,
     onDownloadAndInstall: () -> Unit,
     onCancelDownload: () -> Unit,
     onInstallApk: () -> Unit
 ) {
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                })
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -106,6 +128,10 @@ private fun MainScreen(
         ) {
             Button(onClick = onOpenBrowser) {
                 Text("Open browser")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onOpenLeds) {
+                Text("Open leds")
             }
 
             Spacer(modifier = Modifier.height(24.dp))

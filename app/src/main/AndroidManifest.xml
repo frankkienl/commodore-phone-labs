@@ -29,6 +29,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".leds.LedsActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:theme="@style/Theme.CommodorePhoneLabs"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".BrowserActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
