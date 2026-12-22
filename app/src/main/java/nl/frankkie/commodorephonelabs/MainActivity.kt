@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import nl.frankkie.commodorephonelabs.leds.LedsActivity
+import nl.frankkie.commodorephonelabs.qr.QrScannerActivity
 import nl.frankkie.commodorephonelabs.ui.theme.CommodorePhoneLabsTheme
 import nl.frankkie.commodorephonelabs.updater.AppUpdateController
 import nl.frankkie.commodorephonelabs.updater.AppVersion
@@ -83,6 +84,10 @@ class MainActivity : ComponentActivity() {
                         val ledsIntent = Intent(this@MainActivity, LedsActivity::class.java)
                         startActivity(ledsIntent)
                     },
+                    onOpenQrScanner = {
+                        val qrIntent = Intent(this@MainActivity, QrScannerActivity::class.java)
+                        startActivity(qrIntent)
+                    },
                     onCheckForUpdates = { updateController.checkForUpdates() },
                     onDownloadAndInstall = { updateController.startDownloadAndInstall() },
                     onCancelDownload = { updateController.cancelDownload() },
@@ -99,6 +104,7 @@ private fun MainScreen(
     updateState: UpdateUiState,
     onOpenBrowser: () -> Unit,
     onOpenLeds: () -> Unit,
+    onOpenQrScanner: () -> Unit,
     onCheckForUpdates: () -> Unit,
     onDownloadAndInstall: () -> Unit,
     onCancelDownload: () -> Unit,
@@ -132,6 +138,10 @@ private fun MainScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Button(onClick = onOpenLeds) {
                 Text("Open leds")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onOpenQrScanner) {
+                Text("Open QR-scanner")
             }
 
             Spacer(modifier = Modifier.height(24.dp))

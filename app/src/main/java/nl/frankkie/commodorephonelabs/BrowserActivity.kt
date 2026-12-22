@@ -1,5 +1,7 @@
 package nl.frankkie.commodorephonelabs
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +21,7 @@ class BrowserActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         browserController = BrowserController(this)
+        handleIncomingIntent(intent)
 
         setContent {
             CommodorePhoneLabsTheme {
@@ -29,6 +32,19 @@ class BrowserActivity : ComponentActivity() {
                     }
                 )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        val initialUrl = intent?.getStringExtra(EXTRA_INITIAL_URL)?.takeIf { it.isNotBlank() }
+        if (initialUrl != null && ::browserController.isInitialized) {
+            browserController.openUrl(initialUrl)
         }
     }
 
@@ -62,5 +78,15 @@ class BrowserActivity : ComponentActivity() {
             browserController.destroy()
         }
         super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_INITIAL_URL = "extra_initial_url"
+
+        fun createIntent(context: Context, url: String): Intent {
+            return Intent(context, BrowserActivity::class.java).apply {
+                putExtra(EXTRA_INITIAL_URL, url)
+            }
+        }
     }
 }
