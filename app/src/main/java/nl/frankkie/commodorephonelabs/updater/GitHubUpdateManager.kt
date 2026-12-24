@@ -58,11 +58,11 @@ class GitHubUpdateManager(
             if (code == HttpURLConnection.HTTP_FORBIDDEN) {
                 val remaining = connection.getHeaderField("X-RateLimit-Remaining")
                 if (remaining == "0") {
-                    throw IOException("GitHub API-limiet bereikt. Probeer het later opnieuw.")
+                    throw UpdateException.RateLimitReached()
                 }
             }
             if (code !in 200..299) {
-                throw IOException("GitHub antwoordde met foutcode $code.")
+                throw UpdateException.HttpError(code)
             }
 
             val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -79,7 +79,7 @@ class GitHubUpdateManager(
         onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit
     ): File {
         if (!updatesDir.exists() && !updatesDir.mkdirs()) {
-            throw IOException("Kan downloadmap niet aanmaken.")
+            throw UpdateException.CreateDirectoryFailed()
         }
         cleanupOldApks(updatesDir)
 
@@ -96,7 +96,7 @@ class GitHubUpdateManager(
         try {
             val code = connection.responseCode
             if (code !in 200..299) {
-                throw IOException("Download mislukt (HTTP $code).")
+                throw UpdateException.DownloadHttpError(code)
             }
 
             val contentLength = connection.contentLengthLong
@@ -133,10 +133,10 @@ class GitHubUpdateManager(
             }
 
             if (downloaded <= 0L) {
-                throw IOException("Gedownloade APK is leeg.")
+                throw UpdateException.EmptyApk()
             }
             if (contentLength > 0L && downloaded != contentLength) {
-                throw IOException("Download is onvolledig ($downloaded van $contentLength bytes).")
+                throw UpdateException.IncompleteDownload(downloaded, contentLength)
             }
 
             onProgress(downloaded, if (expectedTotal > 0L) expectedTotal else downloaded)
@@ -231,7 +231,7 @@ class GitHubUpdateManager(
         repeat(maxRedirects + 1) { redirectCount ->
             val url = URL(currentUrl)
             if (!url.protocol.equals("https", ignoreCase = true)) {
-                throw IOException("Alleen HTTPS-verbindingen zijn toegestaan voor updates.")
+                throw UpdateException.HttpsRequired()
             }
 
             val connection = (url.openConnection() as HttpURLConnection).apply {
@@ -256,17 +256,17 @@ class GitHubUpdateManager(
             val location = connection.getHeaderField("Location")
             connection.disconnect()
             if (location.isNullOrBlank()) {
-                throw IOException("Ongeldige redirect zonder doeladres.")
+                throw UpdateException.InvalidRedirect()
             }
             if (redirectCount >= maxRedirects) {
-                throw IOException("Te veel redirects tijdens ophalen van update.")
+                throw UpdateException.TooManyRedirects()
             }
 
             currentUrl = URL(url, location).toString()
             headers = headers["User-Agent"]?.let { mapOf("User-Agent" to it) } ?: emptyMap()
         }
 
-        throw IOException("Te veel redirects tijdens ophalen van update.")
+        throw UpdateException.TooManyRedirects()
     }
 
     private fun userAgent(currentVersionName: String): String {

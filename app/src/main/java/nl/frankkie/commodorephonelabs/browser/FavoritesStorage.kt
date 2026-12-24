@@ -2,11 +2,13 @@ package nl.frankkie.commodorephonelabs.browser
 
 import android.content.Context
 import androidx.core.content.edit
+import nl.frankkie.commodorephonelabs.R
 import org.json.JSONArray
 import org.json.JSONObject
 
 class FavoritesStorage(context: Context) {
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun loadFavorites(): List<Favorite> {
         val raw = prefs.getString(KEY_FAVORITES, null) ?: return defaultFavorites()
@@ -49,13 +51,17 @@ class FavoritesStorage(context: Context) {
 
     private fun defaultFavorites(): List<Favorite> = listOf(
         Favorite(id = "default-ddg", title = "DuckDuckGo", url = "https://duckduckgo.com"),
-        Favorite(id = "default-wiki", title = "Wikipedia", url = "https://nl.wikipedia.org"),
+        Favorite(
+            id = "default-wiki",
+            title = "Wikipedia",
+            url = appContext.getString(R.string.browser_default_wikipedia_url)
+        ),
         Favorite(id = "default-nos", title = "NOS", url = "https://nos.nl"),
         Favorite(id = "default-github", title = "GitHub", url = "https://github.com"),
         Favorite(id = "default-maps", title = "Maps", url = "https://maps.google.com"),
         Favorite(
             id = "default-github-frankkie",
-            title = "Github",
+            title = "GitHub",
             url = "https://github.com/frankkienl/commodore-phone-labs"
         )
     )

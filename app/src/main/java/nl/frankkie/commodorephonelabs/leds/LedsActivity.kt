@@ -52,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,7 +120,7 @@ private fun LedsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Commodore LEDs",
+                        text = stringResource(R.string.leds_title),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -129,7 +130,7 @@ private fun LedsScreen(
                         onClick = onRefreshDiagnostics,
                         enabled = !state.isCheckingHardware
                     ) {
-                        Text("Test")
+                        Text(stringResource(R.string.leds_action_test))
                     }
                 }
             )
@@ -237,12 +238,14 @@ private fun HardwareStatusCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 val title = when {
-                    state.isCheckingHardware -> "Hardware controleren..."
-                    state.lastError != null -> "Schrijven naar LEDs mislukt"
-                    state.hardwareWriteSucceeded == true -> "LED-aansturing actief"
-                    diagnostics?.status == HardwareStatus.READY -> "AW91xxx driver gereed"
-                    diagnostics?.status == HardwareStatus.PERMISSION_DENIED -> "Geen schrijfrechten op sysfs"
-                    else -> "LED-hardware niet beschikbaar"
+                    state.isCheckingHardware -> stringResource(R.string.leds_status_checking)
+                    state.lastError != null -> stringResource(R.string.leds_status_write_failed)
+                    state.hardwareWriteSucceeded == true -> stringResource(R.string.leds_status_active)
+                    diagnostics?.status == HardwareStatus.READY -> stringResource(R.string.leds_status_driver_ready)
+                    diagnostics?.status == HardwareStatus.PERMISSION_DENIED ->
+                        stringResource(R.string.leds_status_permission_denied)
+
+                    else -> stringResource(R.string.leds_status_unavailable)
                 }
                 Text(
                     text = title,
@@ -259,33 +262,34 @@ private fun HardwareStatusCard(
                 IconButton(onClick = onDismissDiagnostics) {
                     Icon(
                         painter = painterResource(R.drawable.close_small),
-                        contentDescription = "close"
+                        contentDescription = stringResource(R.string.action_close)
                     )
                 }
             }
 
             if (state.lastError != null) {
                 Text(
-                    text = state.lastError,
+                    text = formatWriteError(state.lastError),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                if (!state.lastErrorDetail.isNullOrBlank()) {
+                if (!state.lastError.technicalDetail.isNullOrBlank()) {
                     Text(
-                        text = state.lastErrorDetail,
+                        text = state.lastError.technicalDetail,
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace
                     )
                 }
             } else if (diagnostics != null) {
                 Text(
-                    text = diagnostics.summary,
+                    text = formatDiagnosticsSummary(diagnostics),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
 
-            if (diagnostics?.hint != null) {
+            val hint = diagnostics?.let { formatDiagnosticsHint(it) }
+            if (hint != null) {
                 Text(
-                    text = diagnostics.hint,
+                    text = hint,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -299,43 +303,50 @@ private fun HardwareStatusCard(
                     onClick = { showDetails = !showDetails },
                     colors = ButtonDefaults.textButtonColors(contentColor = contentColor)
                 ) {
-                    Text(if (showDetails) "Verberg details" else "Hardware-details")
+                    Text(
+                        stringResource(
+                            if (showDetails) R.string.leds_hide_details else R.string.leds_hardware_details
+                        )
+                    )
                 }
                 TextButton(
                     onClick = onRefreshDiagnostics,
                     enabled = !state.isCheckingHardware,
                     colors = ButtonDefaults.textButtonColors(contentColor = contentColor)
                 ) {
-                    Text("Opnieuw testen")
+                    Text(stringResource(R.string.leds_retest))
                 }
             }
 
             if (showDetails && diagnostics != null) {
                 HorizontalDivider(color = contentColor.copy(alpha = 0.2f))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    DiagnosticRow("Driver-pad", diagnostics.driverPath)
-                    DiagnosticRow("Reg-bestand", diagnostics.regPath)
+                    DiagnosticRow(stringResource(R.string.leds_diag_label_driver_path), diagnostics.driverPath)
+                    DiagnosticRow(stringResource(R.string.leds_diag_label_reg_file), diagnostics.regPath)
                     DiagnosticRow(
-                        "Status",
-                        "map=${yesNo(diagnostics.driverDirExists)}, " +
-                                "reg=${yesNo(diagnostics.regFileExists)}, " +
-                                "r=${yesNo(diagnostics.regReadable)}, " +
-                                "w=${yesNo(diagnostics.regWritable)}"
+                        stringResource(R.string.leds_diag_label_status),
+                        stringResource(
+                            R.string.leds_diag_status_value,
+                            yesNo(diagnostics.driverDirExists),
+                            yesNo(diagnostics.regFileExists),
+                            yesNo(diagnostics.regReadable),
+                            yesNo(diagnostics.regWritable)
+                        )
                     )
                     DiagnosticRow(
                         "hwen",
                         if (diagnostics.hwenFileExists) {
-                            diagnostics.hwenValue ?: "onleesbaar"
+                            diagnostics.hwenValue ?: stringResource(R.string.leds_diag_unreadable)
                         } else {
-                            "niet gevonden"
+                            stringResource(R.string.leds_diag_not_found)
                         }
                     )
                     DiagnosticRow(
                         "/sys/class/leds",
                         if (!diagnostics.sysLedsExists) {
-                            "niet beschikbaar"
+                            stringResource(R.string.leds_diag_unavailable)
                         } else if (diagnostics.availableSysLeds.isEmpty()) {
-                            "leeg of niet leesbaar"
+                            stringResource(R.string.leds_diag_empty_or_unreadable)
                         } else {
                             diagnostics.availableSysLeds.joinToString(", ")
                         }
@@ -382,13 +393,13 @@ private fun LedPreviewAndQuickActionsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Commodore-regenboog",
+                    text = stringResource(R.string.leds_rainbow_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 if (activeAnimation != null) {
                     Text(
-                        text = activeAnimation.displayName,
+                        text = stringResource(activeAnimation.displayNameRes),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -426,7 +437,7 @@ private fun LedPreviewAndQuickActionsCard(
                     onClick = { onTurnAllOn(LedChannel.MAX_BRIGHTNESS) },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Aan", maxLines = 1)
+                    Text(stringResource(R.string.leds_all_on), maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = { onTurnAllOn(128) },
@@ -438,7 +449,7 @@ private fun LedPreviewAndQuickActionsCard(
                     onClick = onTurnAllOff,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Uit", maxLines = 1)
+                    Text(stringResource(R.string.leds_all_off), maxLines = 1)
                 }
             }
         }
@@ -499,7 +510,7 @@ private fun LedIndicator(
             )
         }
         Text(
-            text = channel.displayName,
+            text = stringResource(channel.displayNameRes),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
             color = Color(0xFFDADCE0)
         )
@@ -525,12 +536,12 @@ private fun LedSlidersCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Handmatige aansturing",
+                text = stringResource(R.string.leds_manual_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "Schuif per kleur (0–255) of tik op een LED om aan/uit te schakelen.",
+                text = stringResource(R.string.leds_manual_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -563,7 +574,7 @@ private fun LedSlidersCard(
                                     .border(1.dp, ledColor, CircleShape)
                             )
                             Text(
-                                text = channel.displayName,
+                                text = stringResource(channel.displayNameRes),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium
                             )
@@ -628,13 +639,13 @@ private fun AnimationsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Animaties",
+                    text = stringResource(R.string.leds_animations_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 if (activeAnimation != null) {
                     TextButton(onClick = onStopAnimation) {
-                        Text("Stop")
+                        Text(stringResource(R.string.leds_animation_stop))
                     }
                 }
             }
@@ -648,11 +659,11 @@ private fun AnimationsCard(
                     val isSelected = activeAnimation == animation
                     if (isSelected) {
                         Button(onClick = { onToggleAnimation(animation) }) {
-                            Text(animation.displayName)
+                            Text(stringResource(animation.displayNameRes))
                         }
                     } else {
                         OutlinedButton(onClick = { onToggleAnimation(animation) }) {
-                            Text(animation.displayName)
+                            Text(stringResource(animation.displayNameRes))
                         }
                     }
                 }
@@ -660,7 +671,7 @@ private fun AnimationsCard(
 
             if (activeAnimation != null) {
                 Text(
-                    text = activeAnimation.description,
+                    text = stringResource(activeAnimation.descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -673,7 +684,7 @@ private fun AnimationsCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Snelheid",
+                        text = stringResource(R.string.leds_animation_speed),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
@@ -695,4 +706,64 @@ private fun AnimationsCard(
     }
 }
 
-private fun yesNo(flag: Boolean): String = if (flag) "ja" else "nee"
+@Composable
+private fun formatDiagnosticsSummary(diagnostics: LedDiagnostics): String {
+    return when (diagnostics.status) {
+        HardwareStatus.SYSFS_UNAVAILABLE ->
+            stringResource(R.string.led_diag_sysfs_unavailable_summary)
+
+        HardwareStatus.DRIVER_NOT_FOUND ->
+            stringResource(R.string.led_diag_driver_not_found_summary, diagnostics.driverPath)
+
+        HardwareStatus.PERMISSION_DENIED ->
+            stringResource(R.string.led_diag_permission_denied_summary, diagnostics.regPath)
+
+        HardwareStatus.READY ->
+            stringResource(R.string.led_diag_ready_summary)
+    }
+}
+
+@Composable
+private fun formatDiagnosticsHint(diagnostics: LedDiagnostics): String? {
+    return when (diagnostics.status) {
+        HardwareStatus.SYSFS_UNAVAILABLE ->
+            stringResource(R.string.led_diag_sysfs_unavailable_hint)
+
+        HardwareStatus.DRIVER_NOT_FOUND ->
+            stringResource(R.string.led_diag_driver_not_found_hint)
+
+        HardwareStatus.PERMISSION_DENIED ->
+            stringResource(R.string.led_diag_permission_denied_hint, diagnostics.regPath)
+
+        HardwareStatus.READY ->
+            if (diagnostics.hwenValue == "0") {
+                stringResource(R.string.led_diag_ready_hwen_off_hint)
+            } else {
+                null
+            }
+    }
+}
+
+@Composable
+private fun formatWriteError(error: LedWriteResult.Failure): String {
+    return when (error.reason) {
+        LedWriteErrorReason.PERMISSION_DENIED ->
+            stringResource(R.string.led_error_permission_denied, error.targetPath)
+
+        LedWriteErrorReason.FILE_NOT_FOUND ->
+            stringResource(R.string.led_error_file_not_found, error.targetPath)
+
+        LedWriteErrorReason.SELINUX_DENIED ->
+            stringResource(R.string.led_error_selinux_denied, error.targetPath)
+
+        LedWriteErrorReason.WRITE_FAILED ->
+            stringResource(R.string.led_error_write_failed, error.targetPath)
+
+        LedWriteErrorReason.UNEXPECTED ->
+            stringResource(R.string.led_error_unexpected, error.targetPath)
+    }
+}
+
+@Composable
+private fun yesNo(flag: Boolean): String =
+    stringResource(if (flag) R.string.common_yes else R.string.common_no)

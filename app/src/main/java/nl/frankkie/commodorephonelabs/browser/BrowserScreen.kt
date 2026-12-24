@@ -68,6 +68,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -81,6 +82,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.delay
+import nl.frankkie.commodorephonelabs.R
 
 @Composable
 fun BrowserScreen(
@@ -227,7 +229,7 @@ fun BrowserScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = BrowserIcons.ExpandBar,
-                                contentDescription = "Toon adresbalk",
+                                contentDescription = stringResource(R.string.browser_show_address_bar),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -275,7 +277,7 @@ fun BrowserScreen(
             onDismissRequest = { controller.dismissImageDownloadPrompt() },
             title = {
                 Text(
-                    text = "Afbeelding downloaden",
+                    text = stringResource(R.string.browser_download_image_title),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -291,12 +293,12 @@ fun BrowserScreen(
             },
             confirmButton = {
                 TextButton(onClick = { controller.downloadImage(imageUrl) }) {
-                    Text("Downloaden")
+                    Text(stringResource(R.string.browser_download_action))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { controller.dismissImageDownloadPrompt() }) {
-                    Text("Annuleer")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -392,13 +394,14 @@ private fun CompactAddressBar(
                         .height(36.dp)
                         .padding(horizontal = 4.dp)
                 ) {
+                    val homeLabel = stringResource(R.string.browser_home_page)
                     CompactIconButton(
                         onClick = onHomeClick,
-                        contentDescription = "Startpagina"
+                        contentDescription = homeLabel
                     ) {
                         Icon(
                             imageVector = BrowserIcons.Home,
-                            contentDescription = "Startpagina",
+                            contentDescription = homeLabel,
                             tint = if (tab.isHome) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -420,7 +423,7 @@ private fun CompactAddressBar(
                             .padding(horizontal = 8.dp)
                     ) {
                         val displayText = if (tab.isHome || tab.url.isBlank()) {
-                            "URL of zoeken..."
+                            stringResource(R.string.browser_url_placeholder_compact)
                         } else {
                             UrlUtils.compactDisplayUrl(tab.url)
                         }
@@ -440,7 +443,7 @@ private fun CompactAddressBar(
                     // Compact tab count badge
                     CompactIconButton(
                         onClick = onTabsClick,
-                        contentDescription = "Tabs"
+                        contentDescription = stringResource(R.string.browser_tabs)
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
@@ -464,13 +467,14 @@ private fun CompactAddressBar(
 
                     // Overflow menu button
                     Box {
+                        val menuLabel = stringResource(R.string.browser_menu)
                         CompactIconButton(
                             onClick = { onMenuExpandedChange(true) },
-                            contentDescription = "Menu"
+                            contentDescription = menuLabel
                         ) {
                             Icon(
                                 imageVector = BrowserIcons.MoreVert,
-                                contentDescription = "Menu",
+                                contentDescription = menuLabel,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -482,7 +486,7 @@ private fun CompactAddressBar(
                         ) {
                             if (!tab.isHome) {
                                 DropdownMenuItem(
-                                    text = { Text("Vorige", fontSize = 13.sp) },
+                                    text = { Text(stringResource(R.string.browser_nav_back), fontSize = 13.sp) },
                                     leadingIcon = {
                                         Icon(
                                             BrowserIcons.ArrowBack,
@@ -498,7 +502,7 @@ private fun CompactAddressBar(
                             }
                             if (tab.canGoForward || (tab.isHome && tab.url.isNotBlank())) {
                                 DropdownMenuItem(
-                                    text = { Text("Volgende", fontSize = 13.sp) },
+                                    text = { Text(stringResource(R.string.browser_nav_forward), fontSize = 13.sp) },
                                     leadingIcon = {
                                         Icon(
                                             BrowserIcons.ArrowForward,
@@ -516,7 +520,9 @@ private fun CompactAddressBar(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            if (tab.isLoading) "Stoppen" else "Herladen",
+                                            stringResource(
+                                                if (tab.isLoading) R.string.browser_stop else R.string.browser_reload
+                                            ),
                                             fontSize = 13.sp
                                         )
                                     },
@@ -535,7 +541,13 @@ private fun CompactAddressBar(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            if (isFavorite) "Favoriet verwijderen" else "Toevoegen aan favorieten",
+                                            stringResource(
+                                                if (isFavorite) {
+                                                    R.string.browser_remove_favorite
+                                                } else {
+                                                    R.string.browser_add_to_favorites
+                                                }
+                                            ),
                                             fontSize = 13.sp
                                         )
                                     },
@@ -557,7 +569,7 @@ private fun CompactAddressBar(
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Balk verbergen", fontSize = 13.sp) },
+                                    text = { Text(stringResource(R.string.browser_hide_bar), fontSize = 13.sp) },
                                     leadingIcon = {
                                         Icon(
                                             BrowserIcons.CollapseBar,
@@ -572,7 +584,7 @@ private fun CompactAddressBar(
                                 )
                             }
                             DropdownMenuItem(
-                                text = { Text("Downloads", fontSize = 13.sp) },
+                                text = { Text(stringResource(R.string.browser_downloads), fontSize = 13.sp) },
                                 leadingIcon = {
                                     Icon(
                                         BrowserIcons.Download,
@@ -588,7 +600,13 @@ private fun CompactAddressBar(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        if (isImmersive) "Statusbalk tonen" else "Volledig scherm",
+                                        stringResource(
+                                            if (isImmersive) {
+                                                R.string.browser_show_status_bar
+                                            } else {
+                                                R.string.browser_fullscreen
+                                            }
+                                        ),
                                         fontSize = 13.sp
                                     )
                                 },
@@ -674,7 +692,7 @@ private fun UrlEditRow(
                 decorationBox = { innerTextField ->
                     if (fieldValue.text.isEmpty()) {
                         Text(
-                            text = "Typ URL of zoekterm...",
+                            text = stringResource(R.string.browser_url_placeholder_edit),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -688,25 +706,27 @@ private fun UrlEditRow(
         }
 
         if (fieldValue.text.isNotEmpty()) {
+            val clearLabel = stringResource(R.string.action_clear)
             CompactIconButton(
                 onClick = { fieldValue = TextFieldValue("") },
-                contentDescription = "Wissen"
+                contentDescription = clearLabel
             ) {
                 Icon(
                     imageVector = BrowserIcons.Close,
-                    contentDescription = "Wissen",
+                    contentDescription = clearLabel,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
                 )
             }
         } else {
+            val cancelLabel = stringResource(R.string.action_cancel)
             CompactIconButton(
                 onClick = onCancel,
-                contentDescription = "Annuleren"
+                contentDescription = cancelLabel
             ) {
                 Icon(
                     imageVector = BrowserIcons.Close,
-                    contentDescription = "Annuleren",
+                    contentDescription = cancelLabel,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp)
                 )
@@ -768,7 +788,7 @@ private fun HomePage(
                 decorationBox = { innerTextField ->
                     if (quickInput.isEmpty()) {
                         Text(
-                            text = "URL invullen of zoeken...",
+                            text = stringResource(R.string.browser_url_placeholder_home),
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -780,7 +800,7 @@ private fun HomePage(
             if (quickInput.isNotEmpty()) {
                 Icon(
                     imageVector = BrowserIcons.ArrowForward,
-                    contentDescription = "Openen",
+                    contentDescription = stringResource(R.string.action_open),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .size(20.dp)
@@ -800,7 +820,7 @@ private fun HomePage(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Favorieten",
+                text = stringResource(R.string.browser_favorites),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -816,13 +836,13 @@ private fun HomePage(
                 ) {
                     Icon(
                         imageVector = BrowserIcons.Add,
-                        contentDescription = "Favoriet toevoegen",
+                        contentDescription = stringResource(R.string.browser_add_favorite),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(Modifier.width(2.dp))
                     Text(
-                        text = "Toevoegen",
+                        text = stringResource(R.string.browser_add),
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
@@ -838,7 +858,7 @@ private fun HomePage(
                     .fillMaxWidth()
             ) {
                 Text(
-                    text = "Nog geen favorieten",
+                    text = stringResource(R.string.browser_no_favorites),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -908,7 +928,7 @@ private fun HomePage(
                 }
             }
             Text(
-                text = "Tip: houd een favoriet ingedrukt om te bewerken",
+                text = stringResource(R.string.browser_favorites_tip),
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.alpha(0.75f)
@@ -981,7 +1001,7 @@ private fun TabSwitcherDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Tabs (${tabs.size})",
+                        text = stringResource(R.string.browser_tabs_count, tabs.size),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1000,25 +1020,26 @@ private fun TabSwitcherDialog(
                             ) {
                                 Icon(
                                     imageVector = BrowserIcons.Add,
-                                    contentDescription = "Nieuwe tab",
+                                    contentDescription = stringResource(R.string.browser_new_tab),
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(Modifier.width(2.dp))
                                 Text(
-                                    text = "Nieuw",
+                                    text = stringResource(R.string.browser_new),
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                         }
+                        val closeLabel = stringResource(R.string.action_close)
                         CompactIconButton(
                             onClick = onDismiss,
-                            contentDescription = "Sluiten"
+                            contentDescription = closeLabel
                         ) {
                             Icon(
                                 imageVector = BrowserIcons.Close,
-                                contentDescription = "Sluiten",
+                                contentDescription = closeLabel,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -1053,8 +1074,12 @@ private fun TabSwitcherDialog(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = if (tab.isHome) "Startpagina" else tab.title.ifBlank {
-                                            UrlUtils.shortLabelFromUrl(tab.url)
+                                        text = if (tab.isHome) {
+                                            stringResource(R.string.browser_home_page)
+                                        } else {
+                                            tab.title.ifBlank {
+                                                UrlUtils.shortLabelFromUrl(tab.url)
+                                            }
                                         },
                                         fontSize = 12.sp,
                                         fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
@@ -1071,13 +1096,14 @@ private fun TabSwitcherDialog(
                                         )
                                     }
                                 }
+                                val closeTabLabel = stringResource(R.string.browser_close_tab)
                                 CompactIconButton(
                                     onClick = { onCloseTab(index) },
-                                    contentDescription = "Tab sluiten"
+                                    contentDescription = closeTabLabel
                                 ) {
                                     Icon(
                                         imageVector = BrowserIcons.Close,
-                                        contentDescription = "Tab sluiten",
+                                        contentDescription = closeTabLabel,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -1105,7 +1131,13 @@ private fun FavoriteEditorDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (initialFavorite == null) "Favoriet toevoegen" else "Favoriet bewerken",
+                text = stringResource(
+                    if (initialFavorite == null) {
+                        R.string.browser_add_favorite
+                    } else {
+                        R.string.browser_edit_favorite
+                    }
+                ),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -1115,7 +1147,7 @@ private fun FavoriteEditorDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Naam", fontSize = 12.sp) },
+                    label = { Text(stringResource(R.string.browser_favorite_name_label), fontSize = 12.sp) },
                     singleLine = true,
                     textStyle = TextStyle(fontSize = 13.sp),
                     modifier = Modifier.fillMaxWidth()
@@ -1123,8 +1155,8 @@ private fun FavoriteEditorDialog(
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    label = { Text("URL", fontSize = 12.sp) },
-                    placeholder = { Text("https://voorbeeld.nl", fontSize = 12.sp) },
+                    label = { Text(stringResource(R.string.browser_favorite_url_label), fontSize = 12.sp) },
+                    placeholder = { Text(stringResource(R.string.browser_favorite_url_placeholder), fontSize = 12.sp) },
                     singleLine = true,
                     textStyle = TextStyle(fontSize = 13.sp),
                     keyboardOptions = KeyboardOptions(
@@ -1144,18 +1176,18 @@ private fun FavoriteEditorDialog(
                 },
                 enabled = url.isNotBlank()
             ) {
-                Text("Opslaan")
+                Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
             Row {
                 if (onDelete != null) {
                     TextButton(onClick = onDelete) {
-                        Text("Verwijder", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error)
                     }
                 }
                 TextButton(onClick = onDismiss) {
-                    Text("Annuleer")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         }
@@ -1209,7 +1241,7 @@ private fun DownloadBannerBar(
             )
             if (banner.canOpen && banner.downloadId != null) {
                 Text(
-                    text = "Openen",
+                    text = stringResource(R.string.action_open),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (banner.isError) contentColor else MaterialTheme.colorScheme.inversePrimary,
@@ -1219,13 +1251,14 @@ private fun DownloadBannerBar(
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 )
             }
+            val closeLabel = stringResource(R.string.action_close)
             CompactIconButton(
                 onClick = onDismiss,
-                contentDescription = "Sluiten"
+                contentDescription = closeLabel
             ) {
                 Icon(
                     imageVector = BrowserIcons.Close,
-                    contentDescription = "Sluiten",
+                    contentDescription = closeLabel,
                     tint = contentColor,
                     modifier = Modifier.size(15.dp)
                 )
@@ -1261,7 +1294,7 @@ private fun DownloadsDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Downloads (${downloads.size})",
+                        text = stringResource(R.string.browser_downloads_count, downloads.size),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1275,19 +1308,20 @@ private fun DownloadsDialog(
                             color = MaterialTheme.colorScheme.secondaryContainer
                         ) {
                             Text(
-                                text = "Map",
+                                text = stringResource(R.string.browser_folder),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
+                        val closeLabel = stringResource(R.string.action_close)
                         CompactIconButton(
                             onClick = onDismiss,
-                            contentDescription = "Sluiten"
+                            contentDescription = closeLabel
                         ) {
                             Icon(
                                 imageVector = BrowserIcons.Close,
-                                contentDescription = "Sluiten",
+                                contentDescription = closeLabel,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -1307,12 +1341,12 @@ private fun DownloadsDialog(
                             .padding(vertical = 18.dp)
                     ) {
                         Text(
-                            text = "Nog geen downloads",
+                            text = stringResource(R.string.browser_no_downloads),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         TextButton(onClick = onOpenSystemDownloads) {
-                            Text("Downloads-map openen", fontSize = 12.sp)
+                            Text(stringResource(R.string.browser_open_downloads_folder), fontSize = 12.sp)
                         }
                     }
                 } else {
@@ -1323,14 +1357,20 @@ private fun DownloadsDialog(
                         items(downloads, key = { it.id }) { item ->
                             val sizeLabel = DownloadUtils.formatFileSize(item.totalBytes)
                             val statusText = when (item.status) {
-                                DownloadStatus.IN_PROGRESS -> "Bezig met downloaden..."
+                                DownloadStatus.IN_PROGRESS ->
+                                    stringResource(R.string.browser_download_in_progress)
+
                                 DownloadStatus.COMPLETED -> if (sizeLabel.isNotEmpty()) {
-                                    "Voltooid • $sizeLabel"
+                                    stringResource(
+                                        R.string.browser_download_completed_with_size,
+                                        sizeLabel
+                                    )
                                 } else {
-                                    "Voltooid"
+                                    stringResource(R.string.browser_download_completed)
                                 }
 
-                                DownloadStatus.FAILED -> item.errorMessage ?: "Mislukt"
+                                DownloadStatus.FAILED -> item.errorMessage
+                                    ?: stringResource(R.string.browser_download_failed_short)
                             }
 
                             Surface(

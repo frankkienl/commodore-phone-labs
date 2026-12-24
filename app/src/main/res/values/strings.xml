@@ -1,4 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App & Common -->
     <string name="app_name">Frank Labs</string>
     <string name="browser_app_name">Browser</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_open">Open</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_grant_permission">Grant permission</string>
+    <string name="common_yes">yes</string>
+    <string name="common_no">no</string>
+    <string name="common_unknown_error">unknown error</string>
+
+    <!-- Main Screen & Updater -->
+    <string name="main_open_browser">Open browser</string>
+    <string name="main_open_leds">Open LEDs</string>
+    <string name="main_open_qr_scanner">Open QR scanner</string>
+    <string name="main_open_battery_monitor">Open battery monitor</string>
+
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_version">Version %1$s</string>
+    <string name="update_up_to_date">Version %1$s • App is up to date</string>
+    <string name="update_check_button">Check for updates</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_new_version">New version: %1$s</string>
+    <string name="update_new_version_with_size">New version: %1$s (%2$s)</string>
+    <string name="update_current_version">Current version: %1$s</string>
+    <string name="update_download_and_install">Download and install</string>
+    <string name="update_downloading_title">Downloading update (%1$s)</string>
+    <string name="update_downloading_progress">%1$d%% (%2$s / %3$s)</string>
+    <string name="update_downloaded_amount">%1$s downloaded</string>
+    <string name="update_downloading_generic">Downloading…</string>
+    <string name="update_ready_title">Update ready to install</string>
+    <string name="update_permission_prompt">Allow installing unknown apps from Frank Labs, then return here.</string>
+    <string name="update_downloaded_version">Version %1$s has been downloaded.</string>
+    <string name="update_install_button">Install update</string>
+    <string name="update_error_title">Update error</string>
+    <string name="update_download_again">Download again</string>
+    <string name="update_error_check_failed">Could not check for updates.</string>
+    <string name="update_error_download_failed">Failed to download the update.</string>
+    <string name="update_error_installer_failed">Could not open the installer.</string>
+    <string name="update_error_no_internet">No internet connection or GitHub is unreachable.</string>
+    <string name="update_error_rate_limit">GitHub API rate limit reached. Please try again later.</string>
+    <string name="update_error_http_status">GitHub responded with error code %1$d.</string>
+    <string name="update_error_create_dir">Could not create download directory.</string>
+    <string name="update_error_download_http">Download failed (HTTP %1$d).</string>
+    <string name="update_error_empty_apk">Downloaded APK is empty.</string>
+    <string name="update_error_incomplete">Download is incomplete (%1$d of %2$d bytes).</string>
+    <string name="update_error_https_only">Only HTTPS connections are allowed for updates.</string>
+    <string name="update_error_invalid_redirect">Invalid redirect without target URL.</string>
+    <string name="update_error_too_many_redirects">Too many redirects while fetching update.</string>
+
+    <!-- Browser -->
+    <string name="browser_show_address_bar">Show address bar</string>
+    <string name="browser_download_image_title">Download image</string>
+    <string name="browser_download_action">Download</string>
+    <string name="browser_home_page">Home</string>
+    <string name="browser_url_placeholder_compact">URL or search…</string>
+    <string name="browser_tabs">Tabs</string>
+    <string name="browser_tabs_count">Tabs (%1$d)</string>
+    <string name="browser_menu">Menu</string>
+    <string name="browser_nav_back">Back</string>
+    <string name="browser_nav_forward">Forward</string>
+    <string name="browser_stop">Stop</string>
+    <string name="browser_reload">Reload</string>
+    <string name="browser_remove_favorite">Remove favorite</string>
+    <string name="browser_add_to_favorites">Add to favorites</string>
+    <string name="browser_hide_bar">Hide bar</string>
+    <string name="browser_downloads">Downloads</string>
+    <string name="browser_downloads_count">Downloads (%1$d)</string>
+    <string name="browser_show_status_bar">Show status bar</string>
+    <string name="browser_fullscreen">Fullscreen</string>
+    <string name="browser_url_placeholder_edit">Type URL or search term…</string>
+    <string name="browser_url_placeholder_home">Enter URL or search…</string>
+    <string name="browser_favorites">Favorites</string>
+    <string name="browser_add_favorite">Add favorite</string>
+    <string name="browser_edit_favorite">Edit favorite</string>
+    <string name="browser_add">Add</string>
+    <string name="browser_no_favorites">No favorites yet</string>
+    <string name="browser_favorites_tip">Tip: long-press a favorite to edit</string>
+    <string name="browser_new_tab">New tab</string>
+    <string name="browser_new">New</string>
+    <string name="browser_close_tab">Close tab</string>
+    <string name="browser_favorite_name_label">Name</string>
+    <string name="browser_favorite_url_label">URL</string>
+    <string name="browser_favorite_url_placeholder">https://example.com</string>
+    <string name="browser_folder">Folder</string>
+    <string name="browser_no_downloads">No downloads yet</string>
+    <string name="browser_open_downloads_folder">Open Downloads folder</string>
+    <string name="browser_download_in_progress">Downloading…</string>
+    <string name="browser_download_completed">Completed</string>
+    <string name="browser_download_completed_with_size">Completed • %1$s</string>
+    <string name="browser_download_failed_short">Failed</string>
+    <string name="browser_default_wikipedia_url">https://en.wikipedia.org</string>
+
+    <string name="browser_download_error_unsupported_type">Unsupported download type</string>
+    <string name="browser_download_error_unsupported_link">Download failed: unsupported link</string>
+    <string name="browser_download_banner_downloading">Downloading: %1$s</string>
+    <string name="browser_download_error_failed">Download failed</string>
+    <string name="browser_download_error_invalid_data_url">Invalid data URL</string>
+    <string name="browser_download_error_save_failed">Save failed</string>
+    <string name="browser_download_error_fetch_from_page">Could not fetch file from page</string>
+    <string name="browser_download_error_read_file">Could not read file</string>
+    <string name="browser_download_error_unknown">Unknown error</string>
+    <string name="browser_download_error_timed_out">Download timed out</string>
+    <string name="browser_download_error_invalid_redirect">Invalid redirect</string>
+    <string name="browser_download_error_too_many_redirects">Too many redirects</string>
+    <string name="browser_download_error_http_status">Server returned HTTP %1$d</string>
+    <string name="browser_download_error_create_file">Could not create file in Downloads</string>
+    <string name="browser_download_error_write_file">Could not write file</string>
+    <string name="browser_download_banner_downloaded">Downloaded: %1$s</string>
+    <string name="browser_download_banner_failed_with_file">Failed (%1$s): %2$s</string>
+    <string name="browser_download_banner_failed_generic">Download failed: %1$s</string>
+    <string name="browser_download_apk_permission_prompt">Please grant permission to install APK files first</string>
+    <string name="browser_download_error_no_app">No app found to open this file</string>
+    <string name="browser_download_error_cannot_open">Could not open file</string>
+    <string name="browser_download_error_open_folder">Could not open Downloads folder</string>
+    <string name="browser_download_error_insufficient_space">Insufficient storage space</string>
+    <string name="browser_download_error_network">Network error while downloading</string>
+    <string name="browser_download_error_too_many_redirects_dm">Too many redirects</string>
+    <string name="browser_download_error_file_exists">File already exists</string>
+    <string name="browser_download_error_cannot_resume">Cannot resume download</string>
+    <string name="browser_download_error_storage_unavailable">Storage unavailable</string>
+    <string name="browser_download_error_server">Server error (%1$d)</string>
+    <string name="browser_download_error_empty">Empty download</string>
+    <string name="browser_download_error_invalid_format">Invalid file format</string>
+    <string name="browser_download_error_download_file">Could not download file</string>
+
+    <!-- Commodore LEDs -->
+    <string name="leds_title">Commodore LEDs</string>
+    <string name="leds_action_test">Test</string>
+    <string name="leds_status_checking">Checking hardware…</string>
+    <string name="leds_status_write_failed">Failed to write to LEDs</string>
+    <string name="leds_status_active">LED control active</string>
+    <string name="leds_status_driver_ready">AW91xxx driver ready</string>
+    <string name="leds_status_permission_denied">No write permission on sysfs</string>
+    <string name="leds_status_unavailable">LED hardware unavailable</string>
+    <string name="leds_hide_details">Hide details</string>
+    <string name="leds_hardware_details">Hardware details</string>
+    <string name="leds_retest">Test again</string>
+    <string name="leds_diag_label_driver_path">Driver path</string>
+    <string name="leds_diag_label_reg_file">Reg file</string>
+    <string name="leds_diag_label_status">Status</string>
+    <string name="leds_diag_status_value">dir=%1$s, reg=%2$s, r=%3$s, w=%4$s</string>
+    <string name="leds_diag_unreadable">unreadable</string>
+    <string name="leds_diag_not_found">not found</string>
+    <string name="leds_diag_unavailable">unavailable</string>
+    <string name="leds_diag_empty_or_unreadable">empty or unreadable</string>
+    <string name="leds_rainbow_title">Commodore rainbow</string>
+    <string name="leds_all_on">On</string>
+    <string name="leds_all_off">Off</string>
+    <string name="leds_manual_title">Manual control</string>
+    <string name="leds_manual_subtitle">Slide per color (0–255) or tap an LED to toggle on/off.</string>
+    <string name="leds_animations_title">Animations</string>
+    <string name="leds_animation_stop">Stop</string>
+    <string name="leds_animation_speed">Speed</string>
+
+    <string name="led_channel_red">Red</string>
+    <string name="led_channel_orange">Orange</string>
+    <string name="led_channel_yellow">Yellow</string>
+    <string name="led_channel_green">Green</string>
+    <string name="led_channel_blue">Blue</string>
+
+    <string name="led_anim_kitt_name">KITT / Scanner</string>
+    <string name="led_anim_kitt_desc">Sweeps back and forth across the 5 Commodore colors with a soft trail.</string>
+    <string name="led_anim_rainbow_wave_name">Rainbow wave</string>
+    <string name="led_anim_rainbow_wave_desc">Smooth light wave from red to blue.</string>
+    <string name="led_anim_breathe_name">Breathe</string>
+    <string name="led_anim_breathe_desc">All 5 LEDs slowly fade up and down together.</string>
+    <string name="led_anim_commodore_boot_name">Commodore boot</string>
+    <string name="led_anim_commodore_boot_desc">Builds up the rainbow step by step and flashes briefly.</string>
+    <string name="led_anim_sparkle_name">Sparkle</string>
+    <string name="led_anim_sparkle_desc">Random twinkles across the 5 colors.</string>
+
+    <string name="led_diag_sysfs_unavailable_summary">No access to /sys/class/leds (no supported LED hardware found).</string>
+    <string name="led_diag_sysfs_unavailable_hint">On a regular Android phone or sandboxed container, /sys/class/leds is usually unavailable. The UI still works in simulation mode.</string>
+    <string name="led_diag_driver_not_found_summary">AW91xxx LED driver not found at %1$s.</string>
+    <string name="led_diag_driver_not_found_hint">This device is probably not a Commodore Phone running Sailfish OS, or Android AppSupport does not expose the aw91xxx_led driver to the container.</string>
+    <string name="led_diag_permission_denied_summary">LED driver found, but no write permission on %1$s.</string>
+    <string name="led_diag_permission_denied_hint">On Sailfish OS via SSH (as root via devel-su), try:\nchmod 666 %1$s\nIf Android AppSupport/SELinux keeps blocking writes, a Sailfish bridge is needed.</string>
+    <string name="led_diag_ready_summary">AW91xxx LED driver found and writable.</string>
+    <string name="led_diag_ready_hwen_off_hint">Chip is currently off (hwen=0). The app will attempt to enable it automatically.</string>
+    <string name="led_error_permission_denied">No write permission for %1$s.</string>
+    <string name="led_error_file_not_found">LED file not found: %1$s.</string>
+    <string name="led_error_selinux_denied">Access denied by Android/SELinux for %1$s.</string>
+    <string name="led_error_write_failed">Failed to write to %1$s.</string>
+    <string name="led_error_unexpected">Unexpected error writing to %1$s.</string>
+
+    <!-- QR Scanner -->
+    <string name="qr_scanner_title">QR Scanner</string>
+    <string name="qr_invalid_url">Invalid URL</string>
+    <string name="qr_clipboard_label">QR code</string>
+    <string name="qr_copied_to_clipboard">Copied to clipboard</string>
+    <string name="qr_clear_history_title">Clear history?</string>
+    <plurals name="qr_clear_history_message">
+        <item quantity="one">The %1$d scanned QR code will be deleted.</item>
+        <item quantity="other">All %1$d scanned QR codes will be deleted.</item>
+    </plurals>
+    <string name="qr_history">History</string>
+    <string name="qr_history_count">History (%1$d)</string>
+    <string name="qr_clear_all">Clear all</string>
+    <string name="qr_torch_off">Flashlight off</string>
+    <string name="qr_torch_on">Flashlight on</string>
+    <string name="qr_no_camera_found">No camera found on this device.</string>
+    <string name="qr_camera_start_failed">Camera could not be started.</string>
+    <string name="qr_viewfinder_hint">Point the camera at a QR code (tap to focus)</string>
+    <string name="qr_scanned_title">QR code scanned</string>
+    <string name="qr_url_found">URL found</string>
+    <string name="qr_urls_count">%1$d URLs</string>
+    <string name="qr_scan_again">Scan again</string>
+    <string name="qr_history_empty_title">No QR codes scanned yet</string>
+    <string name="qr_history_empty_subtitle">Scanned QR codes appear here automatically with date and time.</string>
+    <string name="qr_delete_from_history">Remove from history</string>
+    <string name="qr_copy_content">Copy content</string>
+    <string name="qr_open_url">Open URL</string>
+    <string name="qr_open_url_numbered">Open URL %1$d</string>
+    <string name="qr_labs_browser">Labs Browser</string>
+    <string name="qr_camera_permission_title">Camera permission required</string>
+    <string name="qr_camera_permission_message">Frank Labs needs camera access to scan QR codes.</string>
+    <string name="qr_open_app_settings">Open app settings</string>
+    <string name="qr_camera_unavailable_title">Camera unavailable</string>
+
+    <!-- Battery Monitor -->
+    <string name="battery_monitor_title">Battery Monitor</string>
+    <string name="battery_clear_all_title">Clear all readings?</string>
+    <plurals name="battery_clear_all_message">
+        <item quantity="one">This will delete the %1$d saved battery reading. This cannot be undone.</item>
+        <item quantity="other">This will delete all %1$d saved battery readings. This cannot be undone.</item>
+    </plurals>
+    <string name="battery_measure_now">Measure now</string>
+    <string name="battery_background_monitoring_title">Background monitoring</string>
+    <string name="battery_background_status_active">Active • every %1$s (stays active in the background and after reboot)</string>
+    <string name="battery_background_status_scheduling">Enabled • scheduling background task</string>
+    <string name="battery_background_status_disabled">Disabled • no background readings</string>
+    <string name="battery_interval_title">Sampling interval</string>
+    <string name="battery_interval_minutes">%1$d min</string>
+    <string name="battery_power_efficient_note">Power-efficient: uses Android JobScheduler without wake-locks or a foreground service. Plugging in a charger is also logged automatically.</string>
+    <string name="battery_live_status_title">Current battery status</string>
+    <string name="battery_loading">Loading…</string>
+    <string name="battery_metric_current_now">Current now</string>
+    <string name="battery_metric_power">Power</string>
+    <string name="battery_metric_voltage">Voltage</string>
+    <string name="battery_metric_avg_current">Avg. current</string>
+    <string name="battery_metric_charge">Charge</string>
+    <string name="battery_metric_temperature">Temperature</string>
+    <string name="battery_data_and_export_title">Data &amp; export</string>
+    <plurals name="battery_samples_count">
+        <item quantity="one">%1$d reading</item>
+        <item quantity="other">%1$d readings</item>
+    </plurals>
+    <string name="battery_metric_avg_drain_current">Avg. drain</string>
+    <string name="battery_metric_avg_power">Avg. power</string>
+    <string name="battery_metric_drain_rate">Drain rate</string>
+    <string name="battery_drain_per_hour_format">%1$s %%/hr</string>
+    <string name="battery_range_summary">Range: %1$d%% – %2$d%% (%3$d charging / %4$d discharging)</string>
+    <string name="battery_period_summary">Period: %1$s to %2$s</string>
+    <string name="battery_no_samples_hint">No readings saved yet. Enable background monitoring or tap \'Measure now\'.</string>
+    <string name="battery_save_csv">Save CSV</string>
+    <string name="battery_save_json">Save JSON</string>
+    <string name="battery_share_csv">Share CSV</string>
+    <string name="battery_clear_data">Clear data</string>
+    <string name="battery_recent_readings_title">Recent readings</string>
+    <string name="battery_recent_readings_empty">Once readings are saved, the chart and log list will appear here.</string>
+    <string name="battery_export_filename_prefix">battery-log</string>
+
+    <string name="battery_msg_monitoring_enabled">Background monitoring enabled (%1$s).</string>
+    <string name="battery_msg_monitoring_schedule_failed">Monitoring enabled, but Android could not schedule the background task.</string>
+    <string name="battery_msg_monitoring_disabled">Background monitoring disabled.</string>
+    <string name="battery_msg_interval_updated">Sampling interval set to %1$s.</string>
+    <string name="battery_msg_sample_saved">Reading saved (%1$d%%).</string>
+    <string name="battery_error_cannot_open_target">Could not open destination file.</string>
+    <plurals name="battery_msg_exported">
+        <item quantity="one">Exported %1$d reading as %2$s.</item>
+        <item quantity="other">Exported %1$d readings as %2$s.</item>
+    </plurals>
+    <string name="battery_error_export_failed">Export failed: %1$s</string>
+    <plurals name="battery_share_subject">
+        <item quantity="one">Battery data (%1$d reading)</item>
+        <item quantity="other">Battery data (%1$d readings)</item>
+    </plurals>
+    <string name="battery_share_chooser_title">Share battery data (%1$s)</string>
+    <plurals name="battery_msg_ready_to_share">
+        <item quantity="one">Prepared %1$d reading to share (%2$s).</item>
+        <item quantity="other">Prepared %1$d readings to share (%2$s).</item>
+    </plurals>
+    <string name="battery_error_share_failed">Sharing failed: %1$s</string>
+    <plurals name="battery_msg_cleared">
+        <item quantity="one">Deleted %1$d saved reading.</item>
+        <item quantity="other">Deleted %1$d saved readings.</item>
+    </plurals>
+
+    <string name="battery_status_charging">Charging</string>
+    <string name="battery_status_discharging">Discharging</string>
+    <string name="battery_status_full">Full</string>
+    <string name="battery_status_not_charging">Not charging</string>
+    <string name="battery_status_unknown">Unknown</string>
+
+    <string name="battery_plugged_none">Battery</string>
+    <string name="battery_plugged_ac">AC</string>
+    <string name="battery_plugged_usb">USB</string>
+    <string name="battery_plugged_wireless">Wireless</string>
+    <string name="battery_plugged_dock">Dock</string>
+    <string name="battery_plugged_unknown">Unknown</string>
+
+    <string name="battery_source_periodic">Periodic</string>
+    <string name="battery_source_charging_event">Charger connected</string>
+    <string name="battery_source_monitor_start">Monitor started</string>
+    <string name="battery_source_manual">Manual</string>
+    <string name="battery_charging_with_source">%1$s (%2$s)</string>
 </resources>

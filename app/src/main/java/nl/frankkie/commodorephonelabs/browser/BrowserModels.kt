@@ -12,7 +12,7 @@ data class Favorite(
 
 data class BrowserTabState(
     val id: String = UUID.randomUUID().toString(),
-    val title: String = "Start",
+    val title: String = "",
     val url: String = "",
     val isHome: Boolean = true,
     val isLoading: Boolean = false,

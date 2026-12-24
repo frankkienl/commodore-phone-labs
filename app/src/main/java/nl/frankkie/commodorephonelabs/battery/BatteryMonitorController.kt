@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import nl.frankkie.commodorephonelabs.R
 import java.io.BufferedWriter
 import java.io.File
 import java.io.OutputStreamWriter
@@ -94,16 +95,20 @@ class BatteryMonitorController(
             val resultMessage = withContext(Dispatchers.IO) {
                 if (enabled) {
                     val interval = prefs.interval
+                    val intervalLabel = appContext.getString(
+                        R.string.battery_interval_minutes,
+                        interval.minutes
+                    )
                     val scheduled = BatteryMonitorScheduler.enable(appContext, interval)
                     BatterySampler.captureAndStore(appContext, BatterySampleSource.MONITOR_START)
                     if (scheduled) {
-                        "Achtergrondmonitoring ingeschakeld (${interval.labelNl})."
+                        appContext.getString(R.string.battery_msg_monitoring_enabled, intervalLabel)
                     } else {
-                        "Monitoring aangezet, maar Android kon de achtergrondtaak niet inplannen."
+                        appContext.getString(R.string.battery_msg_monitoring_schedule_failed)
                     }
                 } else {
                     BatteryMonitorScheduler.disable(appContext)
-                    "Achtergrondmonitoring uitgeschakeld."
+                    appContext.getString(R.string.battery_msg_monitoring_disabled)
                 }
             }
             uiState = uiState.copy(isBusy = false, statusMessage = resultMessage)
@@ -118,10 +123,17 @@ class BatteryMonitorController(
             withContext(Dispatchers.IO) {
                 BatteryMonitorScheduler.updateInterval(appContext, interval)
             }
+            val intervalLabel = appContext.getString(
+                R.string.battery_interval_minutes,
+                interval.minutes
+            )
             uiState = uiState.copy(
                 isBusy = false,
                 interval = interval,
-                statusMessage = "Meetinterval ingesteld op ${interval.labelNl}."
+                statusMessage = appContext.getString(
+                    R.string.battery_msg_interval_updated,
+                    intervalLabel
+                )
             )
             refreshAll()
         }
@@ -136,7 +148,10 @@ class BatteryMonitorController(
             uiState = uiState.copy(
                 isBusy = false,
                 liveSnapshot = sample,
-                statusMessage = "Meting opgeslagen (${sample.levelPct}%)."
+                statusMessage = appContext.getString(
+                    R.string.battery_msg_sample_saved,
+                    sample.levelPct
+                )
             )
             refreshAll()
         }
@@ -148,7 +163,7 @@ class BatteryMonitorController(
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
                     val outputStream = appContext.contentResolver.openOutputStream(uri)
-                        ?: error("Kan doelbestand niet openen.")
+                        ?: error(appContext.getString(R.string.battery_error_cannot_open_target))
                     outputStream.use { stream ->
                         BufferedWriter(
                             OutputStreamWriter(
@@ -173,12 +188,20 @@ class BatteryMonitorController(
             outcome.onSuccess { count ->
                 uiState = uiState.copy(
                     isBusy = false,
-                    statusMessage = "$count metingen geëxporteerd als ${format.label}."
+                    statusMessage = appContext.resources.getQuantityString(
+                        R.plurals.battery_msg_exported,
+                        count,
+                        count,
+                        format.label
+                    )
                 )
             }.onFailure { error ->
                 uiState = uiState.copy(
                     isBusy = false,
-                    errorMessage = "Exporteren mislukt: ${error.localizedMessage ?: "onbekende fout"}"
+                    errorMessage = appContext.getString(
+                        R.string.battery_error_export_failed,
+                        error.localizedMessage ?: appContext.getString(R.string.common_unknown_error)
+                    )
                 )
             }
         }
@@ -195,7 +218,10 @@ class BatteryMonitorController(
                     val exportDir = File(appContext.cacheDir, EXPORT_CACHE_DIR).apply { mkdirs() }
                     exportDir.listFiles()?.forEach { oldFile -> oldFile.delete() }
 
-                    val filename = BatteryDisplayFormatter.formatExportFilename(format.extension)
+                    val filename = BatteryDisplayFormatter.formatExportFilename(
+                        extension = format.extension,
+                        prefix = appContext.getString(R.string.battery_export_filename_prefix)
+                    )
                     val targetFile = File(exportDir, filename)
                     val count = targetFile.bufferedWriter(StandardCharsets.UTF_8).use { writer ->
                         database.useSamplesChronological { samples ->
@@ -217,12 +243,19 @@ class BatteryMonitorController(
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = format.mimeType
                         putExtra(Intent.EXTRA_STREAM, uri)
-                        putExtra(Intent.EXTRA_SUBJECT, "Batterijdata ($count metingen)")
+                        putExtra(
+                            Intent.EXTRA_SUBJECT,
+                            appContext.resources.getQuantityString(
+                                R.plurals.battery_share_subject,
+                                count,
+                                count
+                            )
+                        )
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     Intent.createChooser(
                         shareIntent,
-                        "Deel batterijdata (${format.label})"
+                        appContext.getString(R.string.battery_share_chooser_title, format.label)
                     ) to count
                 }
             }
@@ -230,13 +263,21 @@ class BatteryMonitorController(
             outcome.onSuccess { (chooserIntent, count) ->
                 uiState = uiState.copy(
                     isBusy = false,
-                    statusMessage = "$count metingen klaargezet om te delen (${format.label})."
+                    statusMessage = appContext.resources.getQuantityString(
+                        R.plurals.battery_msg_ready_to_share,
+                        count,
+                        count,
+                        format.label
+                    )
                 )
                 onReady(chooserIntent)
             }.onFailure { error ->
                 uiState = uiState.copy(
                     isBusy = false,
-                    errorMessage = "Delen mislukt: ${error.localizedMessage ?: "onbekende fout"}"
+                    errorMessage = appContext.getString(
+                        R.string.battery_error_share_failed,
+                        error.localizedMessage ?: appContext.getString(R.string.common_unknown_error)
+                    )
                 )
             }
         }
@@ -250,7 +291,11 @@ class BatteryMonitorController(
             }
             uiState = uiState.copy(
                 isBusy = false,
-                statusMessage = "$removed opgeslagen metingen gewist."
+                statusMessage = appContext.resources.getQuantityString(
+                    R.plurals.battery_msg_cleared,
+                    removed,
+                    removed
+                )
             )
             refreshAll()
         }

@@ -219,8 +219,12 @@ class BatteryMonitorTest {
         val zone = ZoneId.of("Europe/Amsterdam")
         val ts = ZonedDateTime.of(2026, 12, 24, 21, 55, 10, 0, zone).toInstant().toEpochMilli()
         assertEquals(
-            "batterij-log-20261224-215510.csv",
+            "battery-log-20261224-215510.csv",
             BatteryDisplayFormatter.formatExportFilename("csv", ts, zone)
+        )
+        assertEquals(
+            "batterij-log-20261224-215510.csv",
+            BatteryDisplayFormatter.formatExportFilename("csv", ts, zone, prefix = "batterij-log")
         )
     }
 }

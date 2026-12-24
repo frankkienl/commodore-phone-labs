@@ -45,34 +45,11 @@ class SysfsAw91xxxLedBackend(
             null
         }
 
-        val (status, summary, hint) = when {
-            !sysLedsExists -> Triple(
-                HardwareStatus.SYSFS_UNAVAILABLE,
-                "Geen toegang tot /sys/class/leds (geen ondersteunde LED-hardware gevonden).",
-                "Op een reguliere Android-telefoon of afgeschermde container is /sys/class/leds meestal niet beschikbaar. De UI werkt wel in simulatiemodus."
-            )
-
-            !driverDirExists || !regExists -> Triple(
-                HardwareStatus.DRIVER_NOT_FOUND,
-                "AW91xxx LED-driver niet gevonden op ${driverDir.path}.",
-                "Dit apparaat is waarschijnlijk geen Commodore Phone met Sailfish OS, of Android AppSupport geeft de aw91xxx_led-driver niet door aan de container."
-            )
-
-            !regWritable -> Triple(
-                HardwareStatus.PERMISSION_DENIED,
-                "LED-driver gevonden, maar geen schrijfrechten op ${regFile.path}.",
-                "Probeer op Sailfish OS via SSH (als root via devel-su):\nchmod 666 ${regFile.path}\nAls Android AppSupport/SELinux schrijven blijft blokkeren, is een Sailfish-bridge nodig."
-            )
-
-            else -> Triple(
-                HardwareStatus.READY,
-                "AW91xxx LED-driver gevonden en schrijfbaar.",
-                if (hwenValue == "0") {
-                    "Chip staat momenteel uit (hwen=0). De app probeert deze automatisch in te schakelen."
-                } else {
-                    null
-                }
-            )
+        val status = when {
+            !sysLedsExists -> HardwareStatus.SYSFS_UNAVAILABLE
+            !driverDirExists || !regExists -> HardwareStatus.DRIVER_NOT_FOUND
+            !regWritable -> HardwareStatus.PERMISSION_DENIED
+            else -> HardwareStatus.READY
         }
 
         return LedDiagnostics(
@@ -87,9 +64,7 @@ class SysfsAw91xxxLedBackend(
             regWritable = regWritable,
             hwenFileExists = hwenExists,
             hwenValue = hwenValue,
-            status = status,
-            summary = summary,
-            hint = hint
+            status = status
         )
     }
 
@@ -133,28 +108,38 @@ class SysfsAw91xxxLedBackend(
             LedWriteResult.Success
         } catch (e: FileNotFoundException) {
             val detail = e.message ?: target.path
-            val friendly = if (isPermissionError(detail)) {
-                "Geen schrijfrechten voor ${target.path}."
+            val reason = if (isPermissionError(detail)) {
+                LedWriteErrorReason.PERMISSION_DENIED
             } else {
-                "LED-bestand niet gevonden: ${target.path}."
+                LedWriteErrorReason.FILE_NOT_FOUND
             }
-            LedWriteResult.Failure(message = friendly, technicalDetail = detail)
+            LedWriteResult.Failure(
+                reason = reason,
+                targetPath = target.path,
+                technicalDetail = detail
+            )
         } catch (e: SecurityException) {
             LedWriteResult.Failure(
-                message = "Toegang geweigerd door Android/SELinux voor ${target.path}.",
+                reason = LedWriteErrorReason.SELINUX_DENIED,
+                targetPath = target.path,
                 technicalDetail = e.message
             )
         } catch (e: IOException) {
             val detail = e.message
-            val friendly = if (isPermissionError(detail)) {
-                "Geen schrijfrechten voor ${target.path}."
+            val reason = if (isPermissionError(detail)) {
+                LedWriteErrorReason.PERMISSION_DENIED
             } else {
-                "Schrijven naar ${target.path} is mislukt."
+                LedWriteErrorReason.WRITE_FAILED
             }
-            LedWriteResult.Failure(message = friendly, technicalDetail = detail)
+            LedWriteResult.Failure(
+                reason = reason,
+                targetPath = target.path,
+                technicalDetail = detail
+            )
         } catch (e: Throwable) {
             LedWriteResult.Failure(
-                message = "Onverwachte fout bij schrijven naar ${target.path}.",
+                reason = LedWriteErrorReason.UNEXPECTED,
+                targetPath = target.path,
                 technicalDetail = "${e::class.java.simpleName}: ${e.message}"
             )
         }
