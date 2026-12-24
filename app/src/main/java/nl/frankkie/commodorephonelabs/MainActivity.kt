@@ -6,36 +6,52 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import nl.frankkie.commodorephonelabs.battery.BatteryMonitorActivity
@@ -75,25 +91,54 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             CommodorePhoneLabsTheme {
+                val tools = remember {
+                    listOf(
+                        LabTool(
+                            id = "browser",
+                            title = "Browser",
+                            subtitle = "Webbrowser met tabbladen, favorieten en downloads",
+                            icon = MainIcons.Browser,
+                            onClick = {
+                                startActivity(Intent(this@MainActivity, BrowserActivity::class.java))
+                            }
+                        ),
+                        LabTool(
+                            id = "leds",
+                            title = "Commodore LEDs",
+                            subtitle = "Test en bedien de hardware-LEDs en animaties",
+                            icon = MainIcons.Leds,
+                            onClick = {
+                                startActivity(Intent(this@MainActivity, LedsActivity::class.java))
+                            }
+                        ),
+                        LabTool(
+                            id = "qr_scanner",
+                            title = "QR-scanner",
+                            subtitle = "Scan QR-codes met de camera en bekijk geschiedenis",
+                            icon = MainIcons.QrCode,
+                            onClick = {
+                                startActivity(
+                                    Intent(this@MainActivity, QrScannerActivity::class.java)
+                                )
+                            }
+                        ),
+                        LabTool(
+                            id = "battery_monitor",
+                            title = "Batterijmonitor",
+                            subtitle = "Log accuniveau op de achtergrond en exporteer data",
+                            icon = MainIcons.Battery,
+                            onClick = {
+                                startActivity(
+                                    Intent(this@MainActivity, BatteryMonitorActivity::class.java)
+                                )
+                            }
+                        )
+                    )
+                }
+
                 MainScreen(
+                    tools = tools,
                     updateState = updateController.uiState,
-                    onOpenBrowser = {
-                        val browserIntent = Intent(this@MainActivity, BrowserActivity::class.java)
-                        startActivity(browserIntent)
-                    },
-                    onOpenLeds = {
-                        val ledsIntent = Intent(this@MainActivity, LedsActivity::class.java)
-                        startActivity(ledsIntent)
-                    },
-                    onOpenQrScanner = {
-                        val qrIntent = Intent(this@MainActivity, QrScannerActivity::class.java)
-                        startActivity(qrIntent)
-                    },
-                    onOpenBatteryMonitor = {
-                        val batteryIntent =
-                            Intent(this@MainActivity, BatteryMonitorActivity::class.java)
-                        startActivity(batteryIntent)
-                    },
                     onCheckForUpdates = { updateController.checkForUpdates() },
                     onDownloadAndInstall = { updateController.startDownloadAndInstall() },
                     onCancelDownload = { updateController.cancelDownload() },
@@ -104,68 +149,202 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private data class LabTool(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainScreen(
+    tools: List<LabTool>,
     updateState: UpdateUiState,
-    onOpenBrowser: () -> Unit,
-    onOpenLeds: () -> Unit,
-    onOpenQrScanner: () -> Unit,
-    onOpenBatteryMonitor: () -> Unit,
     onCheckForUpdates: () -> Unit,
     onDownloadAndInstall: () -> Unit,
     onCancelDownload: () -> Unit,
     onInstallApk: () -> Unit
 ) {
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val layoutDirection = LocalLayoutDirection.current
+    val hasActionableUpdate = updateState is UpdateUiState.UpdateAvailable ||
+        updateState is UpdateUiState.Downloading ||
+        updateState is UpdateUiState.ReadyToInstall ||
+        updateState is UpdateUiState.Error
+
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
+                scrollBehavior = scrollBehavior,
                 title = {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                })
+                    Column {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "Commodore Phone Labs",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            )
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+        val contentPadding = PaddingValues(
+            start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
+            end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
+            top = innerPadding.calculateTopPadding() + 12.dp,
+            bottom = innerPadding.calculateBottomPadding() + 24.dp
+        )
+        val itemModifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = 520.dp)
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = contentPadding,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Button(onClick = onOpenBrowser) {
-                Text("Open browser")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onOpenLeds) {
-                Text("Open leds")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onOpenQrScanner) {
-                Text("Open QR-scanner")
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onOpenBatteryMonitor) {
-                Text("Open batterijmonitor")
+            if (hasActionableUpdate) {
+                item(key = "update_banner") {
+                    UpdateSection(
+                        state = updateState,
+                        onCheckForUpdates = onCheckForUpdates,
+                        onDownloadAndInstall = onDownloadAndInstall,
+                        onCancelDownload = onCancelDownload,
+                        onInstallApk = onInstallApk,
+                        modifier = itemModifier
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            item(key = "tools_header") {
+                Row(
+                    modifier = itemModifier.padding(
+                        top = if (hasActionableUpdate) 4.dp else 0.dp,
+                        start = 4.dp,
+                        end = 4.dp
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Tools & experimenten",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = "${tools.size}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
 
-            UpdateSection(
-                state = updateState,
-                onCheckForUpdates = onCheckForUpdates,
-                onDownloadAndInstall = onDownloadAndInstall,
-                onCancelDownload = onCancelDownload,
-                onInstallApk = onInstallApk,
+            items(
+                items = tools,
+                key = { it.id }
+            ) { tool ->
+                LabToolCard(
+                    tool = tool,
+                    modifier = itemModifier
+                )
+            }
+
+            if (!hasActionableUpdate) {
+                item(key = "update_footer") {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    UpdateSection(
+                        state = updateState,
+                        onCheckForUpdates = onCheckForUpdates,
+                        onDownloadAndInstall = onDownloadAndInstall,
+                        onCancelDownload = onCancelDownload,
+                        onInstallApk = onInstallApk,
+                        modifier = itemModifier
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LabToolCard(
+    tool: LabTool,
+    modifier: Modifier = Modifier
+) {
+    ElevatedCard(
+        onClick = tool.onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 420.dp)
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = tool.icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = tool.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = tool.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Icon(
+                imageVector = MainIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -182,46 +361,74 @@ private fun UpdateSection(
 ) {
     when (state) {
         is UpdateUiState.Checking -> {
-            Column(
+            OutlinedCard(
                 modifier = modifier,
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp
                     )
-                    Text(
-                        text = "Controleren op updates...",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "Controleren op updates...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "Versie ${state.currentVersion}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-                Text(
-                    text = "Versie ${state.currentVersion}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
 
         is UpdateUiState.UpToDate -> {
-            Column(
+            OutlinedCard(
                 modifier = modifier,
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Text(
-                    text = "Versie ${state.currentVersion} • App is up-to-date",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                TextButton(onClick = onCheckForUpdates) {
-                    Text("Controleer op updates")
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "App is up-to-date",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "Versie ${state.currentVersion}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(onClick = onCheckForUpdates) {
+                        Icon(
+                            imageVector = MainIcons.Refresh,
+                            contentDescription = "Controleer op updates",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         }
@@ -235,7 +442,13 @@ private fun UpdateSection(
                 }
             }
 
-            ElevatedCard(modifier = modifier) {
+            ElevatedCard(
+                modifier = modifier,
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )
+            ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -243,22 +456,24 @@ private fun UpdateSection(
                     Text(
                         text = "Update beschikbaar",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
                         text = versionDetail,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
                         text = "Huidige versie: ${state.currentVersion}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                     )
                     if (state.release.notes.isNotBlank()) {
                         Text(
                             text = state.release.notes,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
                             maxLines = 6,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -286,7 +501,10 @@ private fun UpdateSection(
                 if (downloaded.isNotEmpty()) "$downloaded gedownload" else "Bezig met downloaden..."
             }
 
-            ElevatedCard(modifier = modifier) {
+            ElevatedCard(
+                modifier = modifier,
+                shape = RoundedCornerShape(16.dp)
+            ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -320,7 +538,13 @@ private fun UpdateSection(
         }
 
         is UpdateUiState.ReadyToInstall -> {
-            ElevatedCard(modifier = modifier) {
+            ElevatedCard(
+                modifier = modifier,
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )
+            ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -328,7 +552,8 @@ private fun UpdateSection(
                     Text(
                         text = "Update klaar om te installeren",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
                         text = if (state.needsInstallPermission) {
@@ -337,7 +562,7 @@ private fun UpdateSection(
                             "Versie ${state.release.tagName} is gedownload."
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Button(
@@ -359,6 +584,7 @@ private fun UpdateSection(
         is UpdateUiState.Error -> {
             ElevatedCard(
                 modifier = modifier,
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.elevatedCardColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer
                 )
@@ -401,5 +627,49 @@ private fun UpdateSection(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MainScreenPreview() {
+    CommodorePhoneLabsTheme {
+        MainScreen(
+            tools = listOf(
+                LabTool(
+                    id = "browser",
+                    title = "Browser",
+                    subtitle = "Webbrowser met tabbladen, favorieten en downloads",
+                    icon = MainIcons.Browser,
+                    onClick = {}
+                ),
+                LabTool(
+                    id = "leds",
+                    title = "Commodore LEDs",
+                    subtitle = "Test en bedien de hardware-LEDs en animaties",
+                    icon = MainIcons.Leds,
+                    onClick = {}
+                ),
+                LabTool(
+                    id = "qr_scanner",
+                    title = "QR-scanner",
+                    subtitle = "Scan QR-codes met de camera en bekijk geschiedenis",
+                    icon = MainIcons.QrCode,
+                    onClick = {}
+                ),
+                LabTool(
+                    id = "battery_monitor",
+                    title = "Batterijmonitor",
+                    subtitle = "Log accuniveau op de achtergrond en exporteer data",
+                    icon = MainIcons.Battery,
+                    onClick = {}
+                )
+            ),
+            updateState = UpdateUiState.UpToDate(currentVersion = "1.0"),
+            onCheckForUpdates = {},
+            onDownloadAndInstall = {},
+            onCancelDownload = {},
+            onInstallApk = {}
+        )
     }
 }
