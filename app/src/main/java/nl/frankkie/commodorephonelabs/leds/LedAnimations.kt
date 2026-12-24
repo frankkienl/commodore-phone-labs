@@ -1,5 +1,7 @@
 package nl.frankkie.commodorephonelabs.leds
 
+import androidx.annotation.StringRes
+import nl.frankkie.commodorephonelabs.R
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -7,33 +9,33 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 enum class LedAnimation(
-    val displayName: String,
-    val description: String,
+    @get:StringRes val displayNameRes: Int,
+    @get:StringRes val descriptionRes: Int,
     val baseFrameIntervalMs: Long
 ) {
     KITT(
-        displayName = "KITT / Looplicht",
-        description = "Loopt heen en weer over de 5 Commodore-kleuren met zachte staart.",
+        displayNameRes = R.string.led_anim_kitt_name,
+        descriptionRes = R.string.led_anim_kitt_desc,
         baseFrameIntervalMs = 85L
     ),
     RAINBOW_WAVE(
-        displayName = "Regenboog-golf",
-        description = "Vloeiende lichtgolf van rood naar blauw.",
+        displayNameRes = R.string.led_anim_rainbow_wave_name,
+        descriptionRes = R.string.led_anim_rainbow_wave_desc,
         baseFrameIntervalMs = 55L
     ),
     BREATHE(
-        displayName = "Ademen",
-        description = "Alle 5 LEDs dimmen samen langzaam op en neer.",
+        displayNameRes = R.string.led_anim_breathe_name,
+        descriptionRes = R.string.led_anim_breathe_desc,
         baseFrameIntervalMs = 50L
     ),
     COMMODORE_BOOT(
-        displayName = "Commodore opstart",
-        description = "Bouwt de regenboog stap voor stap op en knippert even op.",
+        displayNameRes = R.string.led_anim_commodore_boot_name,
+        descriptionRes = R.string.led_anim_commodore_boot_desc,
         baseFrameIntervalMs = 150L
     ),
     SPARKLE(
-        displayName = "Vonkjes",
-        description = "Willekeurige flonkeringen over de 5 kleuren.",
+        displayNameRes = R.string.led_anim_sparkle_name,
+        descriptionRes = R.string.led_anim_sparkle_desc,
         baseFrameIntervalMs = 90L
     )
 }

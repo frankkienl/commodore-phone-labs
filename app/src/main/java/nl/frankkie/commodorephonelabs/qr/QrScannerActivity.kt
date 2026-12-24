@@ -88,6 +88,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -97,6 +99,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import nl.frankkie.commodorephonelabs.BrowserActivity
+import nl.frankkie.commodorephonelabs.R
 import nl.frankkie.commodorephonelabs.ui.theme.CommodorePhoneLabsTheme
 import java.util.concurrent.Executors
 
@@ -183,7 +186,7 @@ class QrScannerActivity : ComponentActivity() {
         val uri = try {
             Uri.parse(url)
         } catch (_: Exception) {
-            Toast.makeText(this, "Ongeldige URL", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.qr_invalid_url), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -207,8 +210,8 @@ class QrScannerActivity : ComponentActivity() {
 
     private fun copyToClipboard(text: String) {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        clipboard?.setPrimaryClip(ClipData.newPlainText("QR-code", text))
-        Toast.makeText(this, "Gekopieerd naar klembord", Toast.LENGTH_SHORT).show()
+        clipboard?.setPrimaryClip(ClipData.newPlainText(getString(R.string.qr_clipboard_label), text))
+        Toast.makeText(this, getString(R.string.qr_copied_to_clipboard), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -247,8 +250,16 @@ private fun QrScannerScreen(
     if (showClearConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showClearConfirmDialog = false },
-            title = { Text("Geschiedenis wissen?") },
-            text = { Text("Alle ${scanHistory.size} gescande QR-codes worden verwijderd.") },
+            title = { Text(stringResource(R.string.qr_clear_history_title)) },
+            text = {
+                Text(
+                    pluralStringResource(
+                        R.plurals.qr_clear_history_message,
+                        scanHistory.size,
+                        scanHistory.size
+                    )
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -256,12 +267,12 @@ private fun QrScannerScreen(
                         onClearHistory()
                     }
                 ) {
-                    Text("Wissen")
+                    Text(stringResource(R.string.action_clear))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearConfirmDialog = false }) {
-                    Text("Annuleren")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -274,9 +285,9 @@ private fun QrScannerScreen(
                 title = {
                     Text(
                         text = if (showHistory) {
-                            "Geschiedenis (${scanHistory.size})"
+                            stringResource(R.string.qr_history_count, scanHistory.size)
                         } else {
-                            "QR-scanner"
+                            stringResource(R.string.qr_scanner_title)
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -294,7 +305,7 @@ private fun QrScannerScreen(
                     ) {
                         Icon(
                             imageVector = QrIcons.ArrowBack,
-                            contentDescription = "Terug"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 },
@@ -302,7 +313,7 @@ private fun QrScannerScreen(
                     if (showHistory) {
                         if (scanHistory.isNotEmpty()) {
                             TextButton(onClick = { showClearConfirmDialog = true }) {
-                                Text("Wis alles")
+                                Text(stringResource(R.string.qr_clear_all))
                             }
                         }
                     } else {
@@ -310,7 +321,9 @@ private fun QrScannerScreen(
                             IconButton(onClick = { torchEnabled = !torchEnabled }) {
                                 Icon(
                                     imageVector = if (torchEnabled) QrIcons.FlashOn else QrIcons.FlashOff,
-                                    contentDescription = if (torchEnabled) "Zaklamp uit" else "Zaklamp aan"
+                                    contentDescription = stringResource(
+                                        if (torchEnabled) R.string.qr_torch_off else R.string.qr_torch_on
+                                    )
                                 )
                             }
                         }
@@ -322,9 +335,9 @@ private fun QrScannerScreen(
                         ) {
                             Text(
                                 text = if (scanHistory.isEmpty()) {
-                                    "Geschiedenis"
+                                    stringResource(R.string.qr_history)
                                 } else {
-                                    "Geschiedenis (${scanHistory.size})"
+                                    stringResource(R.string.qr_history_count, scanHistory.size)
                                 },
                                 maxLines = 1
                             )
@@ -416,6 +429,8 @@ private fun CameraPreviewWithAnalyzer(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val noCameraFoundMessage = stringResource(R.string.qr_no_camera_found)
+    val cameraStartFailedMessage = stringResource(R.string.qr_camera_start_failed)
 
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
     val analyzer = remember {
@@ -491,7 +506,7 @@ private fun CameraPreviewWithAnalyzer(
                     cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) ->
                         CameraSelector.DEFAULT_FRONT_CAMERA
 
-                    else -> throw IllegalStateException("Geen camera gevonden op dit toestel.")
+                    else -> throw IllegalStateException(noCameraFoundMessage)
                 }
 
                 cameraProvider.unbindAll()
@@ -508,7 +523,7 @@ private fun CameraPreviewWithAnalyzer(
             } catch (e: Exception) {
                 boundCamera = null
                 onFlashAvailabilityChanged(false)
-                onCameraError(e.localizedMessage ?: "Camera kon niet worden gestart.")
+                onCameraError(e.localizedMessage ?: cameraStartFailedMessage)
             }
         }, mainExecutor)
 
@@ -596,7 +611,7 @@ private fun ScannerViewfinderOverlay(
                 .padding(bottom = 36.dp, start = 24.dp, end = 24.dp)
         ) {
             Text(
-                text = "Richt de camera op een QR-code (tik om scherp te stellen)",
+                text = stringResource(R.string.qr_viewfinder_hint),
                 color = Color.White,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -642,7 +657,7 @@ private fun QrResultOverlay(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "QR-code gescand",
+                        text = stringResource(R.string.qr_scanned_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -658,7 +673,11 @@ private fun QrResultOverlay(
                         shape = RoundedCornerShape(999.dp)
                     ) {
                         Text(
-                            text = if (content.urls.size == 1) "URL gevonden" else "${content.urls.size} URL's",
+                            text = if (content.urls.size == 1) {
+                                stringResource(R.string.qr_url_found)
+                            } else {
+                                stringResource(R.string.qr_urls_count, content.urls.size)
+                            },
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -691,21 +710,21 @@ private fun QrResultOverlay(
                     onClick = onCopyText,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Kopieer", maxLines = 1)
+                    Text(stringResource(R.string.action_copy), maxLines = 1)
                 }
                 if (content.hasUrl) {
                     OutlinedButton(
                         onClick = onScanAgain,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Opnieuw scannen", maxLines = 1)
+                        Text(stringResource(R.string.qr_scan_again), maxLines = 1)
                     }
                 } else {
                     Button(
                         onClick = onScanAgain,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Opnieuw scannen", maxLines = 1)
+                        Text(stringResource(R.string.qr_scan_again), maxLines = 1)
                     }
                 }
             }
@@ -739,12 +758,12 @@ private fun QrHistoryView(
                     modifier = Modifier.size(40.dp)
                 )
                 Text(
-                    text = "Nog geen QR-codes gescand",
+                    text = stringResource(R.string.qr_history_empty_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "Gescande QR-codes verschijnen hier automatisch met datum en tijd.",
+                    text = stringResource(R.string.qr_history_empty_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -832,7 +851,7 @@ private fun QrHistoryCard(
                 ) {
                     Icon(
                         imageVector = QrIcons.Delete,
-                        contentDescription = "Verwijder uit geschiedenis",
+                        contentDescription = stringResource(R.string.qr_delete_from_history),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
@@ -857,7 +876,7 @@ private fun QrHistoryCard(
                 onClick = onCopyText,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Kopieer inhoud", maxLines = 1)
+                Text(stringResource(R.string.qr_copy_content), maxLines = 1)
             }
         }
     }
@@ -914,7 +933,11 @@ private fun QrUrlActionsList(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = if (urls.size > 1) "Open URL ${index + 1}" else "Open URL",
+                        text = if (urls.size > 1) {
+                            stringResource(R.string.qr_open_url_numbered, index + 1)
+                        } else {
+                            stringResource(R.string.qr_open_url)
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -924,7 +947,7 @@ private fun QrUrlActionsList(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = "Labs Browser",
+                        text = stringResource(R.string.qr_labs_browser),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -961,13 +984,13 @@ private fun PermissionRequiredContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Cameratoestemming nodig",
+                    text = stringResource(R.string.qr_camera_permission_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
                 )
                 Text(
-                    text = "Om QR-codes te kunnen scannen heeft Frank Labs toegang tot de camera nodig.",
+                    text = stringResource(R.string.qr_camera_permission_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -977,14 +1000,14 @@ private fun PermissionRequiredContent(
                     onClick = onRequestPermission,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Toestemming geven")
+                    Text(stringResource(R.string.action_grant_permission))
                 }
                 if (permissionRequested) {
                     OutlinedButton(
                         onClick = onOpenAppSettings,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Open app-instellingen")
+                        Text(stringResource(R.string.qr_open_app_settings))
                     }
                 }
             }
@@ -1017,7 +1040,7 @@ private fun CameraErrorOverlay(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Camera niet beschikbaar",
+                    text = stringResource(R.string.qr_camera_unavailable_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -1031,7 +1054,7 @@ private fun CameraErrorOverlay(
                     onClick = onRetry,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Opnieuw proberen")
+                    Text(stringResource(R.string.action_retry))
                 }
             }
         }

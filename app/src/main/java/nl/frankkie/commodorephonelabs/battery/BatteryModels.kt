@@ -1,17 +1,19 @@
 package nl.frankkie.commodorephonelabs.battery
 
+import androidx.annotation.StringRes
+import nl.frankkie.commodorephonelabs.R
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
 
-enum class BatteryChargeStatus(val wireName: String, val displayNameNl: String) {
-    CHARGING("CHARGING", "Laden"),
-    DISCHARGING("DISCHARGING", "Ontladen"),
-    FULL("FULL", "Vol"),
-    NOT_CHARGING("NOT_CHARGING", "Niet aan het laden"),
-    UNKNOWN("UNKNOWN", "Onbekend");
+enum class BatteryChargeStatus(val wireName: String, @get:StringRes val labelRes: Int) {
+    CHARGING("CHARGING", R.string.battery_status_charging),
+    DISCHARGING("DISCHARGING", R.string.battery_status_discharging),
+    FULL("FULL", R.string.battery_status_full),
+    NOT_CHARGING("NOT_CHARGING", R.string.battery_status_not_charging),
+    UNKNOWN("UNKNOWN", R.string.battery_status_unknown);
 
     companion object {
         fun fromWireName(raw: String?): BatteryChargeStatus =
@@ -19,13 +21,13 @@ enum class BatteryChargeStatus(val wireName: String, val displayNameNl: String) 
     }
 }
 
-enum class BatteryPluggedSource(val wireName: String, val displayNameNl: String) {
-    NONE("NONE", "Accu"),
-    AC("AC", "Netstroom"),
-    USB("USB", "USB"),
-    WIRELESS("WIRELESS", "Draadloos"),
-    DOCK("DOCK", "Dock"),
-    UNKNOWN("UNKNOWN", "Onbekend");
+enum class BatteryPluggedSource(val wireName: String, @get:StringRes val labelRes: Int) {
+    NONE("NONE", R.string.battery_plugged_none),
+    AC("AC", R.string.battery_plugged_ac),
+    USB("USB", R.string.battery_plugged_usb),
+    WIRELESS("WIRELESS", R.string.battery_plugged_wireless),
+    DOCK("DOCK", R.string.battery_plugged_dock),
+    UNKNOWN("UNKNOWN", R.string.battery_plugged_unknown);
 
     companion object {
         fun fromWireName(raw: String?): BatteryPluggedSource =
@@ -33,11 +35,11 @@ enum class BatteryPluggedSource(val wireName: String, val displayNameNl: String)
     }
 }
 
-enum class BatterySampleSource(val wireName: String, val displayNameNl: String) {
-    PERIODIC("PERIODIC", "Periodiek"),
-    CHARGING_EVENT("CHARGING_EVENT", "Lader aangesloten"),
-    MONITOR_START("MONITOR_START", "Monitor gestart"),
-    MANUAL("MANUAL", "Handmatig");
+enum class BatterySampleSource(val wireName: String, @get:StringRes val labelRes: Int) {
+    PERIODIC("PERIODIC", R.string.battery_source_periodic),
+    CHARGING_EVENT("CHARGING_EVENT", R.string.battery_source_charging_event),
+    MONITOR_START("MONITOR_START", R.string.battery_source_monitor_start),
+    MANUAL("MANUAL", R.string.battery_source_manual);
 
     companion object {
         fun fromWireName(raw: String?): BatterySampleSource =
@@ -45,10 +47,10 @@ enum class BatterySampleSource(val wireName: String, val displayNameNl: String) 
     }
 }
 
-enum class MonitorInterval(val minutes: Int, val labelNl: String) {
-    MIN_15(15, "15 min"),
-    MIN_30(30, "30 min"),
-    MIN_60(60, "60 min");
+enum class MonitorInterval(val minutes: Int) {
+    MIN_15(15),
+    MIN_30(30),
+    MIN_60(60);
 
     val intervalMillis: Long
         get() = minutes * 60_000L
@@ -215,7 +217,6 @@ object BatteryStatsCalculator {
 }
 
 object BatteryDisplayFormatter {
-    private val nlLocale: Locale = Locale.forLanguageTag("nl-NL")
     private val dateTimeFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")
     private val shortDateTimeFormatter: DateTimeFormatter =
@@ -240,67 +241,48 @@ object BatteryDisplayFormatter {
     fun formatExportFilename(
         extension: String,
         epochMillis: Long = System.currentTimeMillis(),
-        zoneId: ZoneId = ZoneId.systemDefault()
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        prefix: String = "battery-log"
     ): String {
         val stamp = Instant.ofEpochMilli(epochMillis)
             .atZone(zoneId)
             .format(fileTimestampFormatter)
-        return "batterij-log-$stamp.$extension"
+        return "$prefix-$stamp.$extension"
     }
 
-    fun formatCurrentMa(currentMa: Double?): String {
+    fun formatCurrentMa(currentMa: Double?, locale: Locale = Locale.getDefault()): String {
         if (currentMa == null) return "—"
-        return String.format(nlLocale, "%+.0f mA", currentMa)
+        return String.format(locale, "%+.0f mA", currentMa)
     }
 
-    fun formatUnsignedCurrentMa(currentMa: Double?): String {
+    fun formatUnsignedCurrentMa(currentMa: Double?, locale: Locale = Locale.getDefault()): String {
         if (currentMa == null) return "—"
-        return String.format(nlLocale, "%.0f mA", abs(currentMa))
+        return String.format(locale, "%.0f mA", abs(currentMa))
     }
 
-    fun formatPowerW(powerMw: Double?): String {
+    fun formatPowerW(powerMw: Double?, locale: Locale = Locale.getDefault()): String {
         if (powerMw == null) return "—"
         val watts = abs(powerMw) / 1000.0
-        return String.format(nlLocale, "%.2f W", watts)
+        return String.format(locale, "%.2f W", watts)
     }
 
-    fun formatVoltageV(voltageV: Double?): String {
+    fun formatVoltageV(voltageV: Double?, locale: Locale = Locale.getDefault()): String {
         if (voltageV == null) return "—"
-        return String.format(nlLocale, "%.2f V", voltageV)
+        return String.format(locale, "%.2f V", voltageV)
     }
 
-    fun formatTemperatureC(tempC: Double?): String {
+    fun formatTemperatureC(tempC: Double?, locale: Locale = Locale.getDefault()): String {
         if (tempC == null) return "—"
-        return String.format(nlLocale, "%.1f °C", tempC)
+        return String.format(locale, "%.1f °C", tempC)
     }
 
-    fun formatChargeMah(chargeMah: Double?): String {
+    fun formatChargeMah(chargeMah: Double?, locale: Locale = Locale.getDefault()): String {
         if (chargeMah == null) return "—"
-        return String.format(nlLocale, "%.0f mAh", chargeMah)
+        return String.format(locale, "%.0f mAh", chargeMah)
     }
 
-    fun formatDrainPerHour(pctPerHour: Double?): String {
-        if (pctPerHour == null) return "—"
-        return String.format(nlLocale, "%.1f %%/uur", pctPerHour)
-    }
-
-    fun formatChargingLabel(sample: BatterySample): String = when {
-        sample.status == BatteryChargeStatus.FULL ->
-            if (sample.pluggedSource != BatteryPluggedSource.NONE) {
-                "Vol (${sample.pluggedSource.displayNameNl})"
-            } else {
-                "Vol"
-            }
-
-        sample.isCharging ->
-            if (sample.pluggedSource != BatteryPluggedSource.NONE &&
-                sample.pluggedSource != BatteryPluggedSource.UNKNOWN
-            ) {
-                "Laden (${sample.pluggedSource.displayNameNl})"
-            } else {
-                "Laden"
-            }
-
-        else -> "Ontladen"
+    fun formatDrainNumber(pctPerHour: Double?, locale: Locale = Locale.getDefault()): String? {
+        if (pctPerHour == null) return null
+        return String.format(locale, "%.1f", pctPerHour)
     }
 }

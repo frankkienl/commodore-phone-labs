@@ -140,19 +140,19 @@ private fun MainScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Button(onClick = onOpenBrowser) {
-                Text("Open browser")
+                Text(stringResource(R.string.main_open_browser))
             }
             Spacer(modifier = Modifier.height(8.dp))
             Button(onClick = onOpenLeds) {
-                Text("Open leds")
+                Text(stringResource(R.string.main_open_leds))
             }
             Spacer(modifier = Modifier.height(8.dp))
             Button(onClick = onOpenQrScanner) {
-                Text("Open QR-scanner")
+                Text(stringResource(R.string.main_open_qr_scanner))
             }
             Spacer(modifier = Modifier.height(8.dp))
             Button(onClick = onOpenBatteryMonitor) {
-                Text("Open batterijmonitor")
+                Text(stringResource(R.string.main_open_battery_monitor))
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -196,13 +196,13 @@ private fun UpdateSection(
                         strokeWidth = 2.dp
                     )
                     Text(
-                        text = "Controleren op updates...",
+                        text = stringResource(R.string.update_checking),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Text(
-                    text = "Versie ${state.currentVersion}",
+                    text = stringResource(R.string.update_version, state.currentVersion),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -216,23 +216,26 @@ private fun UpdateSection(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "Versie ${state.currentVersion} • App is up-to-date",
+                    text = stringResource(R.string.update_up_to_date, state.currentVersion),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 TextButton(onClick = onCheckForUpdates) {
-                    Text("Controleer op updates")
+                    Text(stringResource(R.string.update_check_button))
                 }
             }
         }
 
         is UpdateUiState.UpdateAvailable -> {
             val sizeLabel = AppVersion.formatFileSize(state.release.apkAsset.sizeBytes)
-            val versionDetail = buildString {
-                append("Nieuwe versie: ${state.release.tagName}")
-                if (sizeLabel.isNotEmpty()) {
-                    append(" ($sizeLabel)")
-                }
+            val versionDetail = if (sizeLabel.isNotEmpty()) {
+                stringResource(
+                    R.string.update_new_version_with_size,
+                    state.release.tagName,
+                    sizeLabel
+                )
+            } else {
+                stringResource(R.string.update_new_version, state.release.tagName)
             }
 
             ElevatedCard(modifier = modifier) {
@@ -241,7 +244,7 @@ private fun UpdateSection(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Update beschikbaar",
+                        text = stringResource(R.string.update_available_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -250,7 +253,7 @@ private fun UpdateSection(
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
-                        text = "Huidige versie: ${state.currentVersion}",
+                        text = stringResource(R.string.update_current_version, state.currentVersion),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -268,7 +271,7 @@ private fun UpdateSection(
                         onClick = onDownloadAndInstall,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Download en installeer")
+                        Text(stringResource(R.string.update_download_and_install))
                     }
                 }
             }
@@ -280,10 +283,14 @@ private fun UpdateSection(
                 val percent = (progress * 100f).roundToInt()
                 val downloaded = AppVersion.formatFileSize(state.downloadedBytes)
                 val total = AppVersion.formatFileSize(state.totalBytes)
-                "$percent% ($downloaded / $total)"
+                stringResource(R.string.update_downloading_progress, percent, downloaded, total)
             } else {
                 val downloaded = AppVersion.formatFileSize(state.downloadedBytes)
-                if (downloaded.isNotEmpty()) "$downloaded gedownload" else "Bezig met downloaden..."
+                if (downloaded.isNotEmpty()) {
+                    stringResource(R.string.update_downloaded_amount, downloaded)
+                } else {
+                    stringResource(R.string.update_downloading_generic)
+                }
             }
 
             ElevatedCard(modifier = modifier) {
@@ -292,7 +299,10 @@ private fun UpdateSection(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Update downloaden (${state.release.tagName})",
+                        text = stringResource(
+                            R.string.update_downloading_title,
+                            state.release.tagName
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -313,7 +323,7 @@ private fun UpdateSection(
                         onClick = onCancelDownload,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Annuleren")
+                        Text(stringResource(R.string.action_cancel))
                     }
                 }
             }
@@ -326,15 +336,18 @@ private fun UpdateSection(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Update klaar om te installeren",
+                        text = stringResource(R.string.update_ready_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = if (state.needsInstallPermission) {
-                            "Geef toestemming om onbekende apps vanuit Frank Labs te installeren en keer daarna terug."
+                            stringResource(R.string.update_permission_prompt)
                         } else {
-                            "Versie ${state.release.tagName} is gedownload."
+                            stringResource(
+                                R.string.update_downloaded_version,
+                                state.release.tagName
+                            )
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -346,9 +359,9 @@ private fun UpdateSection(
                     ) {
                         Text(
                             if (state.needsInstallPermission) {
-                                "Toestemming geven"
+                                stringResource(R.string.action_grant_permission)
                             } else {
-                                "Installeer update"
+                                stringResource(R.string.update_install_button)
                             }
                         )
                     }
@@ -368,7 +381,7 @@ private fun UpdateSection(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Update fout",
+                        text = stringResource(R.string.update_error_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onErrorContainer
@@ -387,14 +400,14 @@ private fun UpdateSection(
                                 onClick = onDownloadAndInstall,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Opnieuw downloaden")
+                                Text(stringResource(R.string.update_download_again))
                             }
                         } else {
                             Button(
                                 onClick = onCheckForUpdates,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Opnieuw proberen")
+                                Text(stringResource(R.string.action_retry))
                             }
                         }
                     }

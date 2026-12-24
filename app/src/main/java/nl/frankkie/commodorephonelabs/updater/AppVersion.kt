@@ -73,13 +73,13 @@ object AppVersion {
         }
     }
 
-    fun formatFileSize(bytes: Long): String {
+    fun formatFileSize(bytes: Long, locale: Locale = Locale.getDefault()): String {
         if (bytes <= 0L) return ""
         val kb = 1024.0
         val mb = kb * 1024.0
         return when {
-            bytes >= mb -> String.format(Locale.forLanguageTag("nl-NL"), "%.1f MB", bytes / mb)
-            bytes >= kb -> String.format(Locale.forLanguageTag("nl-NL"), "%.0f KB", bytes / kb)
+            bytes >= mb -> String.format(locale, "%.1f MB", bytes / mb)
+            bytes >= kb -> String.format(locale, "%.0f KB", bytes / kb)
             else -> "$bytes B"
         }
     }

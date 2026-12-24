@@ -22,8 +22,7 @@ data class LedsUiState(
     val isCheckingHardware: Boolean = true,
     val activeAnimation: LedAnimation? = null,
     val animationSpeed: Float = 1.0f,
-    val lastError: String? = null,
-    val lastErrorDetail: String? = null,
+    val lastError: LedWriteResult.Failure? = null,
     val hardwareWriteSucceeded: Boolean? = null
 )
 
@@ -60,8 +59,7 @@ class LedsController(
             uiState = uiState.copy(
                 diagnostics = inspected,
                 isCheckingHardware = false,
-                lastError = if (inspected.status == HardwareStatus.READY) null else uiState.lastError,
-                lastErrorDetail = if (inspected.status == HardwareStatus.READY) null else uiState.lastErrorDetail
+                lastError = if (inspected.status == HardwareStatus.READY) null else uiState.lastError
             )
         }
     }
@@ -119,8 +117,7 @@ class LedsController(
         }
         uiState = uiState.copy(
             activeAnimation = animation,
-            lastError = null,
-            lastErrorDetail = null
+            lastError = null
         )
 
         animationJob = scope.launch {
@@ -148,8 +145,7 @@ class LedsController(
                                     if (uiState.hardwareWriteSucceeded != true || uiState.lastError != null) {
                                         uiState = uiState.copy(
                                             hardwareWriteSucceeded = true,
-                                            lastError = null,
-                                            lastErrorDetail = null
+                                            lastError = null
                                         )
                                     }
                                 }
@@ -159,8 +155,7 @@ class LedsController(
                                     hardwareEnabledForAnimation = false
                                     uiState = uiState.copy(
                                         hardwareWriteSucceeded = false,
-                                        lastError = result.message,
-                                        lastErrorDetail = result.technicalDetail
+                                        lastError = result
                                     )
                                 }
                             }
@@ -232,16 +227,14 @@ class LedsController(
                     is LedWriteResult.Success -> {
                         uiState = uiState.copy(
                             hardwareWriteSucceeded = true,
-                            lastError = null,
-                            lastErrorDetail = null
+                            lastError = null
                         )
                     }
 
                     is LedWriteResult.Failure -> {
                         uiState = uiState.copy(
                             hardwareWriteSucceeded = false,
-                            lastError = result.message,
-                            lastErrorDetail = result.technicalDetail
+                            lastError = result
                         )
                     }
                 }

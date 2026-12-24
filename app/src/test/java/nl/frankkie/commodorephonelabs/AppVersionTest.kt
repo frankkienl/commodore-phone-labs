@@ -8,6 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class AppVersionTest {
 
@@ -92,9 +93,11 @@ class AppVersionTest {
 
     @Test
     fun formatsFileSizes() {
-        assertEquals("", AppVersion.formatFileSize(0L))
-        assertEquals("512 B", AppVersion.formatFileSize(512L))
-        assertEquals("2 KB", AppVersion.formatFileSize(2048L))
-        assertEquals("2,5 MB", AppVersion.formatFileSize((2.5 * 1024 * 1024).toLong()))
+        val nlLocale = Locale.forLanguageTag("nl-NL")
+        assertEquals("", AppVersion.formatFileSize(0L, nlLocale))
+        assertEquals("512 B", AppVersion.formatFileSize(512L, nlLocale))
+        assertEquals("2 KB", AppVersion.formatFileSize(2048L, nlLocale))
+        assertEquals("2,5 MB", AppVersion.formatFileSize((2.5 * 1024 * 1024).toLong(), nlLocale))
+        assertEquals("2.5 MB", AppVersion.formatFileSize((2.5 * 1024 * 1024).toLong(), Locale.US))
     }
 }

@@ -242,7 +242,7 @@ class BrowserController(
         updateTab(tab.id) { current ->
             current.copy(
                 isHome = true,
-                title = "Start"
+                title = ""
             )
         }
         isBarVisible = true
@@ -339,7 +339,7 @@ class BrowserController(
         if (existingIndex >= 0) {
             favorites.removeAt(existingIndex)
         } else {
-            val title = tab.title.takeIf { it.isNotBlank() && it != "Start" }
+            val title = tab.title.takeIf { it.isNotBlank() }
                 ?: UrlUtils.shortLabelFromUrl(tab.url)
             favorites.add(Favorite(title = title, url = tab.url))
         }

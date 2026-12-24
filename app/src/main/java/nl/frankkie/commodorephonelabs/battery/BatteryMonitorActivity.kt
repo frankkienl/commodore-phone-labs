@@ -59,6 +59,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -129,12 +131,18 @@ class BatteryMonitorActivity : ComponentActivity() {
                     onCaptureNow = { controller.captureManualSample() },
                     onExportCsv = {
                         createCsvDocumentLauncher.launch(
-                            BatteryDisplayFormatter.formatExportFilename(BatteryExportFormat.CSV.extension)
+                            BatteryDisplayFormatter.formatExportFilename(
+                                extension = BatteryExportFormat.CSV.extension,
+                                prefix = getString(R.string.battery_export_filename_prefix)
+                            )
                         )
                     },
                     onExportJson = {
                         createJsonDocumentLauncher.launch(
-                            BatteryDisplayFormatter.formatExportFilename(BatteryExportFormat.JSON.extension)
+                            BatteryDisplayFormatter.formatExportFilename(
+                                extension = BatteryExportFormat.JSON.extension,
+                                prefix = getString(R.string.battery_export_filename_prefix)
+                            )
                         )
                     },
                     onShareCsv = {
@@ -193,11 +201,14 @@ private fun BatteryMonitorScreen(
     if (showClearConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showClearConfirmDialog = false },
-            title = { Text("Alle metingen wissen?") },
+            title = { Text(stringResource(R.string.battery_clear_all_title)) },
             text = {
                 Text(
-                    "Hiermee verwijder je alle ${state.summary.totalSamples} opgeslagen batterijmetingen. " +
-                            "Dit kan niet ongedaan worden gemaakt."
+                    pluralStringResource(
+                        R.plurals.battery_clear_all_message,
+                        state.summary.totalSamples,
+                        state.summary.totalSamples
+                    )
                 )
             },
             confirmButton = {
@@ -207,12 +218,12 @@ private fun BatteryMonitorScreen(
                         onClearAll()
                     }
                 ) {
-                    Text("Wissen", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.action_clear), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearConfirmDialog = false }) {
-                    Text("Annuleren")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -224,7 +235,7 @@ private fun BatteryMonitorScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Batterijmonitor",
+                        text = stringResource(R.string.battery_monitor_title),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -239,7 +250,7 @@ private fun BatteryMonitorScreen(
                         )
                     } else {
                         TextButton(onClick = onCaptureNow) {
-                            Text("Nu meten")
+                            Text(stringResource(R.string.battery_measure_now))
                         }
                     }
                 }
@@ -345,7 +356,7 @@ private fun FeedbackBannerCard(
             IconButton(onClick = onDismiss) {
                 Icon(
                     painter = painterResource(R.drawable.close_small),
-                    contentDescription = "Sluiten"
+                    contentDescription = stringResource(R.string.action_close)
                 )
             }
         }
@@ -380,20 +391,27 @@ private fun MonitoringControlCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = "Achtergrondmonitoring",
+                        text = stringResource(R.string.battery_background_monitoring_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
+                    )
+                    val intervalLabel = stringResource(
+                        R.string.battery_interval_minutes,
+                        interval.minutes
                     )
                     Text(
                         text = when {
                             isEnabled && isJobScheduled ->
-                                "Actief • elke ${interval.labelNl} (blijft actief op de achtergrond en na herstart)"
+                                stringResource(
+                                    R.string.battery_background_status_active,
+                                    intervalLabel
+                                )
 
                             isEnabled ->
-                                "Ingeschakeld • achtergrondtaak wordt gepland"
+                                stringResource(R.string.battery_background_status_scheduling)
 
                             else ->
-                                "Uitgeschakeld • geen achtergrondmetingen"
+                                stringResource(R.string.battery_background_status_disabled)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -412,7 +430,7 @@ private fun MonitoringControlCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Meetinterval",
+                    text = stringResource(R.string.battery_interval_title),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium
                 )
@@ -423,19 +441,23 @@ private fun MonitoringControlCard(
                 ) {
                     for (option in MonitorInterval.entries) {
                         val selected = option == interval
+                        val optionLabel = stringResource(
+                            R.string.battery_interval_minutes,
+                            option.minutes
+                        )
                         if (selected) {
                             Button(
                                 onClick = { onSelectInterval(option) },
                                 enabled = !isBusy
                             ) {
-                                Text(option.labelNl)
+                                Text(optionLabel)
                             }
                         } else {
                             OutlinedButton(
                                 onClick = { onSelectInterval(option) },
                                 enabled = !isBusy
                             ) {
-                                Text(option.labelNl)
+                                Text(optionLabel)
                             }
                         }
                     }
@@ -443,8 +465,7 @@ private fun MonitoringControlCard(
             }
 
             Text(
-                text = "Energiezuinig: gebruikt Android JobScheduler zonder wake-locks of doorlopende service. " +
-                        "Aansluiten van een lader wordt ook automatisch vastgelegd.",
+                text = stringResource(R.string.battery_power_efficient_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -469,15 +490,15 @@ private fun LiveBatteryStatusCard(
             ) {
                 Column {
                     Text(
-                        text = "Actuele batterijstatus",
+                        text = stringResource(R.string.battery_live_status_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = if (snapshot != null) {
-                            BatteryDisplayFormatter.formatChargingLabel(snapshot)
+                            formatChargingLabel(snapshot)
                         } else {
-                            "Laden..."
+                            stringResource(R.string.battery_loading)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (snapshot?.isCharging == true) {
@@ -501,17 +522,17 @@ private fun LiveBatteryStatusCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     MetricTile(
-                        label = "Stroom nu",
+                        label = stringResource(R.string.battery_metric_current_now),
                         value = BatteryDisplayFormatter.formatCurrentMa(snapshot.currentNowMilliAmps),
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        label = "Vermogen",
+                        label = stringResource(R.string.battery_metric_power),
                         value = BatteryDisplayFormatter.formatPowerW(snapshot.powerNowMilliWatts),
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        label = "Spanning",
+                        label = stringResource(R.string.battery_metric_voltage),
                         value = BatteryDisplayFormatter.formatVoltageV(snapshot.voltageVolts),
                         modifier = Modifier.weight(1f)
                     )
@@ -522,17 +543,17 @@ private fun LiveBatteryStatusCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     MetricTile(
-                        label = "Gem. stroom",
+                        label = stringResource(R.string.battery_metric_avg_current),
                         value = BatteryDisplayFormatter.formatCurrentMa(snapshot.currentAvgMilliAmps),
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        label = "Lading",
+                        label = stringResource(R.string.battery_metric_charge),
                         value = BatteryDisplayFormatter.formatChargeMah(snapshot.chargeCounterMilliAh),
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        label = "Temperatuur",
+                        label = stringResource(R.string.battery_metric_temperature),
                         value = BatteryDisplayFormatter.formatTemperatureC(snapshot.temperatureCelsius),
                         modifier = Modifier.weight(1f)
                     )
@@ -596,12 +617,16 @@ private fun ExportAndStatsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Gegevens & exporteren",
+                    text = stringResource(R.string.battery_data_and_export_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "${summary.totalSamples} metingen",
+                    text = pluralStringResource(
+                        R.plurals.battery_samples_count,
+                        summary.totalSamples,
+                        summary.totalSamples
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -613,18 +638,23 @@ private fun ExportAndStatsCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     MetricTile(
-                        label = "Gem. verbruik",
+                        label = stringResource(R.string.battery_metric_avg_drain_current),
                         value = BatteryDisplayFormatter.formatUnsignedCurrentMa(summary.avgDischargeCurrentMa),
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        label = "Gem. vermogen",
+                        label = stringResource(R.string.battery_metric_avg_power),
                         value = BatteryDisplayFormatter.formatPowerW(summary.avgDischargePowerMw),
                         modifier = Modifier.weight(1f)
                     )
+                    val drainNumber = BatteryDisplayFormatter.formatDrainNumber(summary.avgDrainPctPerHour)
                     MetricTile(
-                        label = "Verloop",
-                        value = BatteryDisplayFormatter.formatDrainPerHour(summary.avgDrainPctPerHour),
+                        label = stringResource(R.string.battery_metric_drain_rate),
+                        value = if (drainNumber != null) {
+                            stringResource(R.string.battery_drain_per_hour_format, drainNumber)
+                        } else {
+                            "—"
+                        },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -637,20 +667,25 @@ private fun ExportAndStatsCard(
                         BatteryDisplayFormatter.formatDateTime(it)
                     } ?: "—"
                     Text(
-                        text = "Bereik: ${summary.minLevelPct ?: 0}% – ${summary.maxLevelPct ?: 0}% " +
-                                "(${summary.chargingSamples} ladend / ${summary.dischargingSamples} ontladend)",
+                        text = stringResource(
+                            R.string.battery_range_summary,
+                            summary.minLevelPct ?: 0,
+                            summary.maxLevelPct ?: 0,
+                            summary.chargingSamples,
+                            summary.dischargingSamples
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Periode: $firstTs t/m $lastTs",
+                        text = stringResource(R.string.battery_period_summary, firstTs, lastTs),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
                 Text(
-                    text = "Nog geen metingen opgeslagen. Zet achtergrondmonitoring aan of tik op 'Nu meten'.",
+                    text = stringResource(R.string.battery_no_samples_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -665,14 +700,14 @@ private fun ExportAndStatsCard(
                     enabled = hasData && !isBusy,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Opslaan CSV", maxLines = 1)
+                    Text(stringResource(R.string.battery_save_csv), maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onExportJson,
                     enabled = hasData && !isBusy,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Opslaan JSON", maxLines = 1)
+                    Text(stringResource(R.string.battery_save_json), maxLines = 1)
                 }
             }
 
@@ -685,7 +720,7 @@ private fun ExportAndStatsCard(
                     enabled = hasData && !isBusy,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Deel CSV", maxLines = 1)
+                    Text(stringResource(R.string.battery_share_csv), maxLines = 1)
                 }
                 TextButton(
                     onClick = onRequestClear,
@@ -695,7 +730,7 @@ private fun ExportAndStatsCard(
                     ),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Wis gegevens", maxLines = 1)
+                    Text(stringResource(R.string.battery_clear_data), maxLines = 1)
                 }
             }
         }
@@ -713,14 +748,14 @@ private fun RecentSamplesCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Recente metingen",
+                text = stringResource(R.string.battery_recent_readings_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
 
             if (recentSamples.isEmpty()) {
                 Text(
-                    text = "Zodra er metingen zijn opgeslagen verschijnt hier het verloop en de loglijst.",
+                    text = stringResource(R.string.battery_recent_readings_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -852,7 +887,7 @@ private fun SampleRow(sample: BatterySample) {
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = "${BatteryDisplayFormatter.formatChargingLabel(sample)} • ${sample.sampleSource.displayNameNl}",
+                    text = "${formatChargingLabel(sample)} • ${stringResource(sample.sampleSource.labelRes)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -881,4 +916,33 @@ private fun SampleRow(sample: BatterySample) {
             )
         }
     }
+}
+
+@Composable
+private fun formatChargingLabel(sample: BatterySample): String = when {
+    sample.status == BatteryChargeStatus.FULL ->
+        if (sample.pluggedSource != BatteryPluggedSource.NONE) {
+            stringResource(
+                R.string.battery_charging_with_source,
+                stringResource(R.string.battery_status_full),
+                stringResource(sample.pluggedSource.labelRes)
+            )
+        } else {
+            stringResource(R.string.battery_status_full)
+        }
+
+    sample.isCharging ->
+        if (sample.pluggedSource != BatteryPluggedSource.NONE &&
+            sample.pluggedSource != BatteryPluggedSource.UNKNOWN
+        ) {
+            stringResource(
+                R.string.battery_charging_with_source,
+                stringResource(R.string.battery_status_charging),
+                stringResource(sample.pluggedSource.labelRes)
+            )
+        } else {
+            stringResource(R.string.battery_status_charging)
+        }
+
+    else -> stringResource(R.string.battery_status_discharging)
 }

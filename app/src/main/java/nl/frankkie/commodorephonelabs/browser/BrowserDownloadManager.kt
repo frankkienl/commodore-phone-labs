@@ -27,6 +27,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import nl.frankkie.commodorephonelabs.R
 import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
@@ -174,13 +175,13 @@ class BrowserDownloadManager(
                     mimeType = normalizedMime,
                     totalBytes = contentLength,
                     status = DownloadStatus.FAILED,
-                    errorMessage = "Niet-ondersteund downloadtype"
+                    errorMessage = appContext.getString(R.string.browser_download_error_unsupported_type)
                 )
                 downloads.add(0, item)
                 showBanner(
                     DownloadBanner(
                         downloadId = item.id,
-                        message = "Download mislukt: niet-ondersteunde link",
+                        message = appContext.getString(R.string.browser_download_error_unsupported_link),
                         isError = true
                     )
                 )
@@ -243,7 +244,10 @@ class BrowserDownloadManager(
                 showBanner(
                     DownloadBanner(
                         downloadId = item.id,
-                        message = "Downloaden: $fileName"
+                        message = appContext.getString(
+                            R.string.browser_download_banner_downloading,
+                            fileName
+                        )
                     )
                 )
                 return
@@ -256,7 +260,10 @@ class BrowserDownloadManager(
         showBanner(
             DownloadBanner(
                 downloadId = item.id,
-                message = "Downloaden: $fileName"
+                message = appContext.getString(
+                    R.string.browser_download_banner_downloading,
+                    fileName
+                )
             )
         )
         scope.launch {
@@ -281,7 +288,8 @@ class BrowserDownloadManager(
             } catch (e: Exception) {
                 markFailed(
                     downloadId = item.id,
-                    errorMessage = e.message?.takeIf { it.isNotBlank() } ?: "Download mislukt"
+                    errorMessage = e.message?.takeIf { it.isNotBlank() }
+                        ?: appContext.getString(R.string.browser_download_error_failed)
                 )
             }
         }
@@ -303,7 +311,10 @@ class BrowserDownloadManager(
         showBanner(
             DownloadBanner(
                 downloadId = item.id,
-                message = "Downloaden: $suggestedFileName"
+                message = appContext.getString(
+                    R.string.browser_download_banner_downloading,
+                    suggestedFileName
+                )
             )
         )
 
@@ -311,7 +322,9 @@ class BrowserDownloadManager(
             try {
                 val saved = withContext(Dispatchers.IO) {
                     val parsed = DownloadUtils.parseDataUrl(dataUrl)
-                        ?: throw IOException("Ongeldige data-URL")
+                        ?: throw IOException(
+                            appContext.getString(R.string.browser_download_error_invalid_data_url)
+                        )
                     val resolvedMime = fallbackMimeType ?: parsed.mimeType
                     val finalFileName = DownloadUtils.resolveFileName(
                         url = "data:",
@@ -341,7 +354,8 @@ class BrowserDownloadManager(
             } catch (e: Exception) {
                 markFailed(
                     downloadId = item.id,
-                    errorMessage = e.message?.takeIf { it.isNotBlank() } ?: "Opslaan mislukt"
+                    errorMessage = e.message?.takeIf { it.isNotBlank() }
+                        ?: appContext.getString(R.string.browser_download_error_save_failed)
                 )
             }
         }
@@ -363,7 +377,10 @@ class BrowserDownloadManager(
         downloads.add(0, item)
 
         if (webView == null) {
-            markFailed(item.id, "Kon bestand niet ophalen uit pagina")
+            markFailed(
+                item.id,
+                appContext.getString(R.string.browser_download_error_fetch_from_page)
+            )
             return
         }
 
@@ -378,12 +395,21 @@ class BrowserDownloadManager(
         showBanner(
             DownloadBanner(
                 downloadId = item.id,
-                message = "Downloaden: $suggestedFileName"
+                message = appContext.getString(
+                    R.string.browser_download_banner_downloading,
+                    suggestedFileName
+                )
             )
         )
 
         val quotedBlobUrl = JSONObject.quote(blobUrl)
         val quotedToken = JSONObject.quote(token)
+        val quotedReadError = JSONObject.quote(
+            appContext.getString(R.string.browser_download_error_read_file)
+        )
+        val quotedUnknownError = JSONObject.quote(
+            appContext.getString(R.string.browser_download_error_unknown)
+        )
         val script = """
             (function() {
                 try {
@@ -403,7 +429,7 @@ class BrowserDownloadManager(
                                         });
                                     };
                                     reader.onerror = function() {
-                                        reject(new Error('Bestand kon niet worden gelezen'));
+                                        reject(new Error($quotedReadError));
                                     };
                                     reader.readAsDataURL(blob);
                                 });
@@ -416,12 +442,12 @@ class BrowserDownloadManager(
                         })
                         .catch(function(err) {
                             if (window.$BLOB_BRIDGE_NAME) {
-                                window.$BLOB_BRIDGE_NAME.onBlobError($quotedToken, err ? String(err) : 'Onbekende fout');
+                                window.$BLOB_BRIDGE_NAME.onBlobError($quotedToken, err ? String(err) : $quotedUnknownError);
                             }
                         });
                 } catch (e) {
                     if (window.$BLOB_BRIDGE_NAME) {
-                        window.$BLOB_BRIDGE_NAME.onBlobError($quotedToken, e ? String(e) : 'Onbekende fout');
+                        window.$BLOB_BRIDGE_NAME.onBlobError($quotedToken, e ? String(e) : $quotedUnknownError);
                     }
                 }
             })();
@@ -434,7 +460,10 @@ class BrowserDownloadManager(
             delay(BLOB_TIMEOUT_MS)
             val expired = pendingBlobDownloads.remove(token)
             if (expired != null) {
-                markFailed(expired.downloadId, "Download verlopen")
+                markFailed(
+                    expired.downloadId,
+                    appContext.getString(R.string.browser_download_error_timed_out)
+                )
             }
         }
     }
@@ -536,7 +565,11 @@ class BrowserDownloadManager(
                 if (code in 300..399) {
                     val location = conn.getHeaderField("Location")
                     conn.disconnect()
-                    if (location.isNullOrBlank()) throw IOException("Ongeldige redirect")
+                    if (location.isNullOrBlank()) {
+                        throw IOException(
+                            appContext.getString(R.string.browser_download_error_invalid_redirect)
+                        )
+                    }
                     currentUrl = URL(URL(currentUrl), location).toString()
                     redirects++
                     continue
@@ -545,9 +578,16 @@ class BrowserDownloadManager(
                 break
             }
 
-            val conn = connection ?: throw IOException("Te veel redirects")
+            val conn = connection ?: throw IOException(
+                appContext.getString(R.string.browser_download_error_too_many_redirects)
+            )
             if (conn.responseCode !in 200..299) {
-                throw IOException("Server gaf HTTP ${conn.responseCode}")
+                throw IOException(
+                    appContext.getString(
+                        R.string.browser_download_error_http_status,
+                        conn.responseCode
+                    )
+                )
             }
 
             val responseMime = DownloadUtils.normalizeMimeType(conn.contentType) ?: mimeType
@@ -603,12 +643,16 @@ class BrowserDownloadManager(
         }
 
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            ?: throw IOException("Kon bestand niet aanmaken in Downloads")
+            ?: throw IOException(
+                appContext.getString(R.string.browser_download_error_create_file)
+            )
 
         var totalWritten = 0L
         try {
             val outputStream = resolver.openOutputStream(uri)
-                ?: throw IOException("Kon bestand niet schrijven")
+                ?: throw IOException(
+                    appContext.getString(R.string.browser_download_error_write_file)
+                )
             outputStream.use { out ->
                 val buffer = ByteArray(8 * 1024)
                 while (true) {
@@ -661,7 +705,10 @@ class BrowserDownloadManager(
         showBanner(
             DownloadBanner(
                 downloadId = downloadId,
-                message = "Gedownload: $finalName",
+                message = appContext.getString(
+                    R.string.browser_download_banner_downloaded,
+                    finalName
+                ),
                 canOpen = contentUri != null
             )
         )
@@ -676,9 +723,16 @@ class BrowserDownloadManager(
         }
         val fileName = downloads.firstOrNull { it.id == downloadId }?.fileName
         val bannerText = if (!fileName.isNullOrBlank()) {
-            "Mislukt ($fileName): $errorMessage"
+            appContext.getString(
+                R.string.browser_download_banner_failed_with_file,
+                fileName,
+                errorMessage
+            )
         } else {
-            "Download mislukt: $errorMessage"
+            appContext.getString(
+                R.string.browser_download_banner_failed_generic,
+                errorMessage
+            )
         }
         showBanner(
             DownloadBanner(
@@ -737,7 +791,9 @@ class BrowserDownloadManager(
                 appContext.startActivity(settingsIntent)
                 showBanner(
                     DownloadBanner(
-                        message = "Geef eerst toestemming om APK-bestanden te installeren"
+                        message = appContext.getString(
+                            R.string.browser_download_apk_permission_prompt
+                        )
                     )
                 )
                 return
@@ -764,7 +820,7 @@ class BrowserDownloadManager(
             } catch (_: Exception) {
                 showBanner(
                     DownloadBanner(
-                        message = "Geen app gevonden om dit bestand te openen",
+                        message = appContext.getString(R.string.browser_download_error_no_app),
                         isError = true
                     )
                 )
@@ -772,7 +828,7 @@ class BrowserDownloadManager(
         } catch (_: Exception) {
             showBanner(
                 DownloadBanner(
-                    message = "Kon bestand niet openen",
+                    message = appContext.getString(R.string.browser_download_error_cannot_open),
                     isError = true
                 )
             )
@@ -788,7 +844,7 @@ class BrowserDownloadManager(
         } catch (_: Exception) {
             showBanner(
                 DownloadBanner(
-                    message = "Kon de map Downloads niet openen",
+                    message = appContext.getString(R.string.browser_download_error_open_folder),
                     isError = true
                 )
             )
@@ -827,13 +883,29 @@ class BrowserDownloadManager(
 
     private fun downloadManagerErrorMessage(reason: Int): String {
         return when (reason) {
-            DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Onvoldoende opslagruimte"
-            DownloadManager.ERROR_HTTP_DATA_ERROR -> "Netwerkfout tijdens downloaden"
-            DownloadManager.ERROR_TOO_MANY_REDIRECTS -> "Te veel doorverwijzingen"
-            DownloadManager.ERROR_FILE_ALREADY_EXISTS -> "Bestand bestaat al"
-            DownloadManager.ERROR_CANNOT_RESUME -> "Kan download niet hervatten"
-            DownloadManager.ERROR_DEVICE_NOT_FOUND -> "Opslag niet beschikbaar"
-            else -> if (reason in 400..599) "Serverfout ($reason)" else "Download mislukt"
+            DownloadManager.ERROR_INSUFFICIENT_SPACE ->
+                appContext.getString(R.string.browser_download_error_insufficient_space)
+
+            DownloadManager.ERROR_HTTP_DATA_ERROR ->
+                appContext.getString(R.string.browser_download_error_network)
+
+            DownloadManager.ERROR_TOO_MANY_REDIRECTS ->
+                appContext.getString(R.string.browser_download_error_too_many_redirects_dm)
+
+            DownloadManager.ERROR_FILE_ALREADY_EXISTS ->
+                appContext.getString(R.string.browser_download_error_file_exists)
+
+            DownloadManager.ERROR_CANNOT_RESUME ->
+                appContext.getString(R.string.browser_download_error_cannot_resume)
+
+            DownloadManager.ERROR_DEVICE_NOT_FOUND ->
+                appContext.getString(R.string.browser_download_error_storage_unavailable)
+
+            else -> if (reason in 400..599) {
+                appContext.getString(R.string.browser_download_error_server, reason)
+            } else {
+                appContext.getString(R.string.browser_download_error_failed)
+            }
         }
     }
 
@@ -847,10 +919,14 @@ class BrowserDownloadManager(
                 try {
                     val saved = withContext(Dispatchers.IO) {
                         if (dataUrl.isNullOrBlank()) {
-                            throw IOException("Lege download")
+                            throw IOException(
+                                appContext.getString(R.string.browser_download_error_empty)
+                            )
                         }
                         val parsed = DownloadUtils.parseDataUrl(dataUrl)
-                            ?: throw IOException("Ongeldig bestandsformaat")
+                            ?: throw IOException(
+                                appContext.getString(R.string.browser_download_error_invalid_format)
+                            )
                         val resolvedMime = DownloadUtils.normalizeMimeType(detectedMimeType)
                             ?: request.fallbackMimeType
                             ?: parsed.mimeType
@@ -883,7 +959,8 @@ class BrowserDownloadManager(
                 } catch (t: Throwable) {
                     markFailed(
                         downloadId = request.downloadId,
-                        errorMessage = t.message?.takeIf { it.isNotBlank() } ?: "Opslaan mislukt"
+                        errorMessage = t.message?.takeIf { it.isNotBlank() }
+                            ?: appContext.getString(R.string.browser_download_error_save_failed)
                     )
                 }
             }
@@ -897,7 +974,7 @@ class BrowserDownloadManager(
                 markFailed(
                     downloadId = request.downloadId,
                     errorMessage = message?.takeIf { it.isNotBlank() }
-                        ?: "Kon bestand niet downloaden"
+                        ?: appContext.getString(R.string.browser_download_error_download_file)
                 )
             }
         }

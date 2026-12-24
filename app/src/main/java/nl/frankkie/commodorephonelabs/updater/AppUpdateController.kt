@@ -2,6 +2,7 @@ package nl.frankkie.commodorephonelabs.updater
 
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import nl.frankkie.commodorephonelabs.R
 import java.net.UnknownHostException
 
 class AppUpdateController(
@@ -63,7 +65,10 @@ class AppUpdateController(
             } catch (e: Exception) {
                 uiState = UpdateUiState.Error(
                     currentVersion = currentVersionName,
-                    message = friendlyErrorMessage(e, fallback = "Kon niet controleren op updates.")
+                    message = friendlyErrorMessage(
+                        e,
+                        fallbackRes = R.string.update_error_check_failed
+                    )
                 )
             }
         }
@@ -123,7 +128,7 @@ class AppUpdateController(
                     currentVersion = currentVersionName,
                     message = friendlyErrorMessage(
                         e,
-                        fallback = "Downloaden van de update is mislukt."
+                        fallbackRes = R.string.update_error_download_failed
                     ),
                     release = release
                 )
@@ -160,7 +165,7 @@ class AppUpdateController(
                 currentVersion = currentVersionName,
                 message = friendlyErrorMessage(
                     e,
-                    fallback = "Kon het installatiescherm niet openen."
+                    fallbackRes = R.string.update_error_installer_failed
                 ),
                 release = state.release
             )
@@ -176,10 +181,15 @@ class AppUpdateController(
         }
     }
 
-    private fun friendlyErrorMessage(error: Exception, fallback: String): String {
+    private fun friendlyErrorMessage(error: Exception, @StringRes fallbackRes: Int): String {
         return when (error) {
-            is UnknownHostException -> "Geen internetverbinding of GitHub is niet bereikbaar."
-            else -> error.message?.takeIf { it.isNotBlank() } ?: fallback
+            is UpdateException -> if (error.formatArgs.isEmpty()) {
+                appContext.getString(error.messageRes)
+            } else {
+                appContext.getString(error.messageRes, *error.formatArgs.toTypedArray())
+            }
+            is UnknownHostException -> appContext.getString(R.string.update_error_no_internet)
+            else -> error.message?.takeIf { it.isNotBlank() } ?: appContext.getString(fallbackRes)
         }
     }
 }

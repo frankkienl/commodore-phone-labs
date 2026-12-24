@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App & Common -->
+    <string name="app_name">Frank Labs</string>
+    <string name="browser_app_name">Browser</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="action_close">Sluiten</string>
+    <string name="action_retry">Opnieuw proberen</string>
+    <string name="action_back">Terug</string>
+    <string name="action_save">Opslaan</string>
+    <string name="action_delete">Verwijder</string>
+    <string name="action_clear">Wissen</string>
+    <string name="action_open">Openen</string>
+    <string name="action_copy">Kopieer</string>
+    <string name="action_grant_permission">Toestemming geven</string>
+    <string name="common_yes">ja</string>
+    <string name="common_no">nee</string>
+    <string name="common_unknown_error">onbekende fout</string>
+
+    <!-- Main Screen & Updater -->
+    <string name="main_open_browser">Open browser</string>
+    <string name="main_open_leds">Open leds</string>
+    <string name="main_open_qr_scanner">Open QR-scanner</string>
+    <string name="main_open_battery_monitor">Open batterijmonitor</string>
+
+    <string name="update_checking">Controleren op updates…</string>
+    <string name="update_version">Versie %1$s</string>
+    <string name="update_up_to_date">Versie %1$s • App is up-to-date</string>
+    <string name="update_check_button">Controleer op updates</string>
+    <string name="update_available_title">Update beschikbaar</string>
+    <string name="update_new_version">Nieuwe versie: %1$s</string>
+    <string name="update_new_version_with_size">Nieuwe versie: %1$s (%2$s)</string>
+    <string name="update_current_version">Huidige versie: %1$s</string>
+    <string name="update_download_and_install">Download en installeer</string>
+    <string name="update_downloading_title">Update downloaden (%1$s)</string>
+    <string name="update_downloading_progress">%1$d%% (%2$s / %3$s)</string>
+    <string name="update_downloaded_amount">%1$s gedownload</string>
+    <string name="update_downloading_generic">Bezig met downloaden…</string>
+    <string name="update_ready_title">Update klaar om te installeren</string>
+    <string name="update_permission_prompt">Geef toestemming om onbekende apps vanuit Frank Labs te installeren en keer daarna terug.</string>
+    <string name="update_downloaded_version">Versie %1$s is gedownload.</string>
+    <string name="update_install_button">Installeer update</string>
+    <string name="update_error_title">Update fout</string>
+    <string name="update_download_again">Opnieuw downloaden</string>
+    <string name="update_error_check_failed">Kon niet controleren op updates.</string>
+    <string name="update_error_download_failed">Downloaden van de update is mislukt.</string>
+    <string name="update_error_installer_failed">Kon het installatiescherm niet openen.</string>
+    <string name="update_error_no_internet">Geen internetverbinding of GitHub is niet bereikbaar.</string>
+    <string name="update_error_rate_limit">GitHub API-limiet bereikt. Probeer het later opnieuw.</string>
+    <string name="update_error_http_status">GitHub antwoordde met foutcode %1$d.</string>
+    <string name="update_error_create_dir">Kan downloadmap niet aanmaken.</string>
+    <string name="update_error_download_http">Download mislukt (HTTP %1$d).</string>
+    <string name="update_error_empty_apk">Gedownloade APK is leeg.</string>
+    <string name="update_error_incomplete">Download is onvolledig (%1$d van %2$d bytes).</string>
+    <string name="update_error_https_only">Alleen HTTPS-verbindingen zijn toegestaan voor updates.</string>
+    <string name="update_error_invalid_redirect">Ongeldige redirect zonder doeladres.</string>
+    <string name="update_error_too_many_redirects">Te veel redirects tijdens ophalen van update.</string>
+
+    <!-- Browser -->
+    <string name="browser_show_address_bar">Toon adresbalk</string>
+    <string name="browser_download_image_title">Afbeelding downloaden</string>
+    <string name="browser_download_action">Downloaden</string>
+    <string name="browser_home_page">Startpagina</string>
+    <string name="browser_url_placeholder_compact">URL of zoeken…</string>
+    <string name="browser_tabs">Tabs</string>
+    <string name="browser_tabs_count">Tabs (%1$d)</string>
+    <string name="browser_menu">Menu</string>
+    <string name="browser_nav_back">Vorige</string>
+    <string name="browser_nav_forward">Volgende</string>
+    <string name="browser_stop">Stoppen</string>
+    <string name="browser_reload">Herladen</string>
+    <string name="browser_remove_favorite">Favoriet verwijderen</string>
+    <string name="browser_add_to_favorites">Toevoegen aan favorieten</string>
+    <string name="browser_hide_bar">Balk verbergen</string>
+    <string name="browser_downloads">Downloads</string>
+    <string name="browser_downloads_count">Downloads (%1$d)</string>
+    <string name="browser_show_status_bar">Statusbalk tonen</string>
+    <string name="browser_fullscreen">Volledig scherm</string>
+    <string name="browser_url_placeholder_edit">Typ URL of zoekterm…</string>
+    <string name="browser_url_placeholder_home">URL invullen of zoeken…</string>
+    <string name="browser_favorites">Favorieten</string>
+    <string name="browser_add_favorite">Favoriet toevoegen</string>
+    <string name="browser_edit_favorite">Favoriet bewerken</string>
+    <string name="browser_add">Toevoegen</string>
+    <string name="browser_no_favorites">Nog geen favorieten</string>
+    <string name="browser_favorites_tip">Tip: houd een favoriet ingedrukt om te bewerken</string>
+    <string name="browser_new_tab">Nieuwe tab</string>
+    <string name="browser_new">Nieuw</string>
+    <string name="browser_close_tab">Tab sluiten</string>
+    <string name="browser_favorite_name_label">Naam</string>
+    <string name="browser_favorite_url_label">URL</string>
+    <string name="browser_favorite_url_placeholder">https://voorbeeld.nl</string>
+    <string name="browser_folder">Map</string>
+    <string name="browser_no_downloads">Nog geen downloads</string>
+    <string name="browser_open_downloads_folder">Downloads-map openen</string>
+    <string name="browser_download_in_progress">Bezig met downloaden…</string>
+    <string name="browser_download_completed">Voltooid</string>
+    <string name="browser_download_completed_with_size">Voltooid • %1$s</string>
+    <string name="browser_download_failed_short">Mislukt</string>
+    <string name="browser_default_wikipedia_url">https://nl.wikipedia.org</string>
+
+    <string name="browser_download_error_unsupported_type">Niet-ondersteund downloadtype</string>
+    <string name="browser_download_error_unsupported_link">Download mislukt: niet-ondersteunde link</string>
+    <string name="browser_download_banner_downloading">Downloaden: %1$s</string>
+    <string name="browser_download_error_failed">Download mislukt</string>
+    <string name="browser_download_error_invalid_data_url">Ongeldige data-URL</string>
+    <string name="browser_download_error_save_failed">Opslaan mislukt</string>
+    <string name="browser_download_error_fetch_from_page">Kon bestand niet ophalen uit pagina</string>
+    <string name="browser_download_error_read_file">Bestand kon niet worden gelezen</string>
+    <string name="browser_download_error_unknown">Onbekende fout</string>
+    <string name="browser_download_error_timed_out">Download verlopen</string>
+    <string name="browser_download_error_invalid_redirect">Ongeldige redirect</string>
+    <string name="browser_download_error_too_many_redirects">Te veel redirects</string>
+    <string name="browser_download_error_http_status">Server gaf HTTP %1$d</string>
+    <string name="browser_download_error_create_file">Kon bestand niet aanmaken in Downloads</string>
+    <string name="browser_download_error_write_file">Kon bestand niet schrijven</string>
+    <string name="browser_download_banner_downloaded">Gedownload: %1$s</string>
+    <string name="browser_download_banner_failed_with_file">Mislukt (%1$s): %2$s</string>
+    <string name="browser_download_banner_failed_generic">Download mislukt: %1$s</string>
+    <string name="browser_download_apk_permission_prompt">Geef eerst toestemming om APK-bestanden te installeren</string>
+    <string name="browser_download_error_no_app">Geen app gevonden om dit bestand te openen</string>
+    <string name="browser_download_error_cannot_open">Kon bestand niet openen</string>
+    <string name="browser_download_error_open_folder">Kon de map Downloads niet openen</string>
+    <string name="browser_download_error_insufficient_space">Onvoldoende opslagruimte</string>
+    <string name="browser_download_error_network">Netwerkfout tijdens downloaden</string>
+    <string name="browser_download_error_too_many_redirects_dm">Te veel doorverwijzingen</string>
+    <string name="browser_download_error_file_exists">Bestand bestaat al</string>
+    <string name="browser_download_error_cannot_resume">Kan download niet hervatten</string>
+    <string name="browser_download_error_storage_unavailable">Opslag niet beschikbaar</string>
+    <string name="browser_download_error_server">Serverfout (%1$d)</string>
+    <string name="browser_download_error_empty">Lege download</string>
+    <string name="browser_download_error_invalid_format">Ongeldig bestandsformaat</string>
+    <string name="browser_download_error_download_file">Kon bestand niet downloaden</string>
+
+    <!-- Commodore LEDs -->
+    <string name="leds_title">Commodore LEDs</string>
+    <string name="leds_action_test">Test</string>
+    <string name="leds_status_checking">Hardware controleren…</string>
+    <string name="leds_status_write_failed">Schrijven naar LEDs mislukt</string>
+    <string name="leds_status_active">LED-aansturing actief</string>
+    <string name="leds_status_driver_ready">AW91xxx driver gereed</string>
+    <string name="leds_status_permission_denied">Geen schrijfrechten op sysfs</string>
+    <string name="leds_status_unavailable">LED-hardware niet beschikbaar</string>
+    <string name="leds_hide_details">Verberg details</string>
+    <string name="leds_hardware_details">Hardware-details</string>
+    <string name="leds_retest">Opnieuw testen</string>
+    <string name="leds_diag_label_driver_path">Driver-pad</string>
+    <string name="leds_diag_label_reg_file">Reg-bestand</string>
+    <string name="leds_diag_label_status">Status</string>
+    <string name="leds_diag_status_value">map=%1$s, reg=%2$s, r=%3$s, w=%4$s</string>
+    <string name="leds_diag_unreadable">onleesbaar</string>
+    <string name="leds_diag_not_found">niet gevonden</string>
+    <string name="leds_diag_unavailable">niet beschikbaar</string>
+    <string name="leds_diag_empty_or_unreadable">leeg of niet leesbaar</string>
+    <string name="leds_rainbow_title">Commodore-regenboog</string>
+    <string name="leds_all_on">Aan</string>
+    <string name="leds_all_off">Uit</string>
+    <string name="leds_manual_title">Handmatige aansturing</string>
+    <string name="leds_manual_subtitle">Schuif per kleur (0–255) of tik op een LED om aan/uit te schakelen.</string>
+    <string name="leds_animations_title">Animaties</string>
+    <string name="leds_animation_stop">Stop</string>
+    <string name="leds_animation_speed">Snelheid</string>
+
+    <string name="led_channel_red">Rood</string>
+    <string name="led_channel_orange">Oranje</string>
+    <string name="led_channel_yellow">Geel</string>
+    <string name="led_channel_green">Groen</string>
+    <string name="led_channel_blue">Blauw</string>
+
+    <string name="led_anim_kitt_name">KITT / Looplicht</string>
+    <string name="led_anim_kitt_desc">Loopt heen en weer over de 5 Commodore-kleuren met zachte staart.</string>
+    <string name="led_anim_rainbow_wave_name">Regenboog-golf</string>
+    <string name="led_anim_rainbow_wave_desc">Vloeiende lichtgolf van rood naar blauw.</string>
+    <string name="led_anim_breathe_name">Ademen</string>
+    <string name="led_anim_breathe_desc">Alle 5 LEDs dimmen samen langzaam op en neer.</string>
+    <string name="led_anim_commodore_boot_name">Commodore opstart</string>
+    <string name="led_anim_commodore_boot_desc">Bouwt de regenboog stap voor stap op en knippert even op.</string>
+    <string name="led_anim_sparkle_name">Vonkjes</string>
+    <string name="led_anim_sparkle_desc">Willekeurige flonkeringen over de 5 kleuren.</string>
+
+    <string name="led_diag_sysfs_unavailable_summary">Geen toegang tot /sys/class/leds (geen ondersteunde LED-hardware gevonden).</string>
+    <string name="led_diag_sysfs_unavailable_hint">Op een reguliere Android-telefoon of afgeschermde container is /sys/class/leds meestal niet beschikbaar. De UI werkt wel in simulatiemodus.</string>
+    <string name="led_diag_driver_not_found_summary">AW91xxx LED-driver niet gevonden op %1$s.</string>
+    <string name="led_diag_driver_not_found_hint">Dit apparaat is waarschijnlijk geen Commodore Phone met Sailfish OS, of Android AppSupport geeft de aw91xxx_led-driver niet door aan de container.</string>
+    <string name="led_diag_permission_denied_summary">LED-driver gevonden, maar geen schrijfrechten op %1$s.</string>
+    <string name="led_diag_permission_denied_hint">Probeer op Sailfish OS via SSH (als root via devel-su):\nchmod 666 %1$s\nAls Android AppSupport/SELinux schrijven blijft blokkeren, is een Sailfish-bridge nodig.</string>
+    <string name="led_diag_ready_summary">AW91xxx LED-driver gevonden en schrijfbaar.</string>
+    <string name="led_diag_ready_hwen_off_hint">Chip staat momenteel uit (hwen=0). De app probeert deze automatisch in te schakelen.</string>
+    <string name="led_error_permission_denied">Geen schrijfrechten voor %1$s.</string>
+    <string name="led_error_file_not_found">LED-bestand niet gevonden: %1$s.</string>
+    <string name="led_error_selinux_denied">Toegang geweigerd door Android/SELinux voor %1$s.</string>
+    <string name="led_error_write_failed">Schrijven naar %1$s is mislukt.</string>
+    <string name="led_error_unexpected">Onverwachte fout bij schrijven naar %1$s.</string>
+
+    <!-- QR Scanner -->
+    <string name="qr_scanner_title">QR-scanner</string>
+    <string name="qr_invalid_url">Ongeldige URL</string>
+    <string name="qr_clipboard_label">QR-code</string>
+    <string name="qr_copied_to_clipboard">Gekopieerd naar klembord</string>
+    <string name="qr_clear_history_title">Geschiedenis wissen?</string>
+    <plurals name="qr_clear_history_message">
+        <item quantity="one">De %1$d gescande QR-code wordt verwijderd.</item>
+        <item quantity="other">Alle %1$d gescande QR-codes worden verwijderd.</item>
+    </plurals>
+    <string name="qr_history">Geschiedenis</string>
+    <string name="qr_history_count">Geschiedenis (%1$d)</string>
+    <string name="qr_clear_all">Wis alles</string>
+    <string name="qr_torch_off">Zaklamp uit</string>
+    <string name="qr_torch_on">Zaklamp aan</string>
+    <string name="qr_no_camera_found">Geen camera gevonden op dit toestel.</string>
+    <string name="qr_camera_start_failed">Camera kon niet worden gestart.</string>
+    <string name="qr_viewfinder_hint">Richt de camera op een QR-code (tik om scherp te stellen)</string>
+    <string name="qr_scanned_title">QR-code gescand</string>
+    <string name="qr_url_found">URL gevonden</string>
+    <string name="qr_urls_count">%1$d URL\'s</string>
+    <string name="qr_scan_again">Opnieuw scannen</string>
+    <string name="qr_history_empty_title">Nog geen QR-codes gescand</string>
+    <string name="qr_history_empty_subtitle">Gescande QR-codes verschijnen hier automatisch met datum en tijd.</string>
+    <string name="qr_delete_from_history">Verwijder uit geschiedenis</string>
+    <string name="qr_copy_content">Kopieer inhoud</string>
+    <string name="qr_open_url">Open URL</string>
+    <string name="qr_open_url_numbered">Open URL %1$d</string>
+    <string name="qr_labs_browser">Labs Browser</string>
+    <string name="qr_camera_permission_title">Cameratoestemming nodig</string>
+    <string name="qr_camera_permission_message">Om QR-codes te kunnen scannen heeft Frank Labs toegang tot de camera nodig.</string>
+    <string name="qr_open_app_settings">Open app-instellingen</string>
+    <string name="qr_camera_unavailable_title">Camera niet beschikbaar</string>
+
+    <!-- Battery Monitor -->
+    <string name="battery_monitor_title">Batterijmonitor</string>
+    <string name="battery_clear_all_title">Alle metingen wissen?</string>
+    <plurals name="battery_clear_all_message">
+        <item quantity="one">Hiermee verwijder je de %1$d opgeslagen batterijmeting. Dit kan niet ongedaan worden gemaakt.</item>
+        <item quantity="other">Hiermee verwijder je alle %1$d opgeslagen batterijmetingen. Dit kan niet ongedaan worden gemaakt.</item>
+    </plurals>
+    <string name="battery_measure_now">Nu meten</string>
+    <string name="battery_background_monitoring_title">Achtergrondmonitoring</string>
+    <string name="battery_background_status_active">Actief • elke %1$s (blijft actief op de achtergrond en na herstart)</string>
+    <string name="battery_background_status_scheduling">Ingeschakeld • achtergrondtaak wordt gepland</string>
+    <string name="battery_background_status_disabled">Uitgeschakeld • geen achtergrondmetingen</string>
+    <string name="battery_interval_title">Meetinterval</string>
+    <string name="battery_interval_minutes">%1$d min</string>
+    <string name="battery_power_efficient_note">Energiezuinig: gebruikt Android JobScheduler zonder wake-locks of doorlopende service. Aansluiten van een lader wordt ook automatisch vastgelegd.</string>
+    <string name="battery_live_status_title">Actuele batterijstatus</string>
+    <string name="battery_loading">Laden…</string>
+    <string name="battery_metric_current_now">Stroom nu</string>
+    <string name="battery_metric_power">Vermogen</string>
+    <string name="battery_metric_voltage">Spanning</string>
+    <string name="battery_metric_avg_current">Gem. stroom</string>
+    <string name="battery_metric_charge">Lading</string>
+    <string name="battery_metric_temperature">Temperatuur</string>
+    <string name="battery_data_and_export_title">Gegevens &amp; exporteren</string>
+    <plurals name="battery_samples_count">
+        <item quantity="one">%1$d meting</item>
+        <item quantity="other">%1$d metingen</item>
+    </plurals>
+    <string name="battery_metric_avg_drain_current">Gem. verbruik</string>
+    <string name="battery_metric_avg_power">Gem. vermogen</string>
+    <string name="battery_metric_drain_rate">Verloop</string>
+    <string name="battery_drain_per_hour_format">%1$s %%/uur</string>
+    <string name="battery_range_summary">Bereik: %1$d%% – %2$d%% (%3$d ladend / %4$d ontladend)</string>
+    <string name="battery_period_summary">Periode: %1$s t/m %2$s</string>
+    <string name="battery_no_samples_hint">Nog geen metingen opgeslagen. Zet achtergrondmonitoring aan of tik op \'Nu meten\'.</string>
+    <string name="battery_save_csv">Opslaan CSV</string>
+    <string name="battery_save_json">Opslaan JSON</string>
+    <string name="battery_share_csv">Deel CSV</string>
+    <string name="battery_clear_data">Wis gegevens</string>
+    <string name="battery_recent_readings_title">Recente metingen</string>
+    <string name="battery_recent_readings_empty">Zodra er metingen zijn opgeslagen verschijnt hier het verloop en de loglijst.</string>
+    <string name="battery_export_filename_prefix">batterij-log</string>
+
+    <string name="battery_msg_monitoring_enabled">Achtergrondmonitoring ingeschakeld (%1$s).</string>
+    <string name="battery_msg_monitoring_schedule_failed">Monitoring aangezet, maar Android kon de achtergrondtaak niet inplannen.</string>
+    <string name="battery_msg_monitoring_disabled">Achtergrondmonitoring uitgeschakeld.</string>
+    <string name="battery_msg_interval_updated">Meetinterval ingesteld op %1$s.</string>
+    <string name="battery_msg_sample_saved">Meting opgeslagen (%1$d%%).</string>
+    <string name="battery_error_cannot_open_target">Kan doelbestand niet openen.</string>
+    <plurals name="battery_msg_exported">
+        <item quantity="one">%1$d meting geëxporteerd als %2$s.</item>
+        <item quantity="other">%1$d metingen geëxporteerd als %2$s.</item>
+    </plurals>
+    <string name="battery_error_export_failed">Exporteren mislukt: %1$s</string>
+    <plurals name="battery_share_subject">
+        <item quantity="one">Batterijdata (%1$d meting)</item>
+        <item quantity="other">Batterijdata (%1$d metingen)</item>
+    </plurals>
+    <string name="battery_share_chooser_title">Deel batterijdata (%1$s)</string>
+    <plurals name="battery_msg_ready_to_share">
+        <item quantity="one">%1$d meting klaargezet om te delen (%2$s).</item>
+        <item quantity="other">%1$d metingen klaargezet om te delen (%2$s).</item>
+    </plurals>
+    <string name="battery_error_share_failed">Delen mislukt: %1$s</string>
+    <plurals name="battery_msg_cleared">
+        <item quantity="one">%1$d opgeslagen meting gewist.</item>
+        <item quantity="other">%1$d opgeslagen metingen gewist.</item>
+    </plurals>
+
+    <string name="battery_status_charging">Laden</string>
+    <string name="battery_status_discharging">Ontladen</string>
+    <string name="battery_status_full">Vol</string>
+    <string name="battery_status_not_charging">Niet aan het laden</string>
+    <string name="battery_status_unknown">Onbekend</string>
+
+    <string name="battery_plugged_none">Accu</string>
+    <string name="battery_plugged_ac">Netstroom</string>
+    <string name="battery_plugged_usb">USB</string>
+    <string name="battery_plugged_wireless">Draadloos</string>
+    <string name="battery_plugged_dock">Dock</string>
+    <string name="battery_plugged_unknown">Onbekend</string>
+
+    <string name="battery_source_periodic">Periodiek</string>
+    <string name="battery_source_charging_event">Lader aangesloten</string>
+    <string name="battery_source_monitor_start">Monitor gestart</string>
+    <string name="battery_source_manual">Handmatig</string>
+    <string name="battery_charging_with_source">%1$s (%2$s)</string>
+</resources>
