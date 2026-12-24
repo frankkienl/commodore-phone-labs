@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import nl.frankkie.commodorephonelabs.battery.BatteryMonitorActivity
 import nl.frankkie.commodorephonelabs.leds.LedsActivity
 import nl.frankkie.commodorephonelabs.qr.QrScannerActivity
 import nl.frankkie.commodorephonelabs.ui.theme.CommodorePhoneLabsTheme
@@ -88,6 +89,11 @@ class MainActivity : ComponentActivity() {
                         val qrIntent = Intent(this@MainActivity, QrScannerActivity::class.java)
                         startActivity(qrIntent)
                     },
+                    onOpenBatteryMonitor = {
+                        val batteryIntent =
+                            Intent(this@MainActivity, BatteryMonitorActivity::class.java)
+                        startActivity(batteryIntent)
+                    },
                     onCheckForUpdates = { updateController.checkForUpdates() },
                     onDownloadAndInstall = { updateController.startDownloadAndInstall() },
                     onCancelDownload = { updateController.cancelDownload() },
@@ -105,6 +111,7 @@ private fun MainScreen(
     onOpenBrowser: () -> Unit,
     onOpenLeds: () -> Unit,
     onOpenQrScanner: () -> Unit,
+    onOpenBatteryMonitor: () -> Unit,
     onCheckForUpdates: () -> Unit,
     onDownloadAndInstall: () -> Unit,
     onCancelDownload: () -> Unit,
@@ -142,6 +149,10 @@ private fun MainScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Button(onClick = onOpenQrScanner) {
                 Text("Open QR-scanner")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onOpenBatteryMonitor) {
+                Text("Open batterijmonitor")
             }
 
             Spacer(modifier = Modifier.height(24.dp))

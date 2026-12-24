@@ -23,13 +23,20 @@ repository.
 The app installs with two launcher icons (**Frank Labs** and **Browser**):
 
 - **Labs Hub (`MainActivity`)**: Entry point for launching experiments and hardware/software tests
-  on the device.
+  on the device. This is where you can update the app
 - **Built-in Web Browser (`BrowserActivity`)**: A lightweight WebView-based browser built with
   Jetpack Compose featuring:
-    - Multiple tabs
-    - Saved favorites
-    - Address bar with automatic URL detection and DuckDuckGo search fallback
-    - Full-screen / immersive mode toggle
+  - Multiple tabs
+  - Saved favorites
+  - Address bar with automatic URL detection and DuckDuckGo search fallback
+  - Full-screen / immersive mode toggle
+- **QR code scanner**: Camera based QR-code scanner
+  - Scans all kinds of QR-codes and shows the contents
+  - Can open URL's in the internal or external browser
+  - Keeps a history of scanned QR-codes
+- **Battery Monitor**: Keep a record of the battery level
+  - Can be enabled or disabled
+  - Can export the data
 
 ## Building from Source
 
