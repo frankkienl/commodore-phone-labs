@@ -218,7 +218,10 @@ private fun BatteryMonitorScreen(
                         onClearAll()
                     }
                 ) {
-                    Text(stringResource(R.string.action_clear), color = MaterialTheme.colorScheme.error)
+                    Text(
+                        stringResource(R.string.action_clear),
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {
@@ -519,13 +522,9 @@ private fun LiveBatteryStatusCard(
             if (snapshot != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    MetricTile(
-                        label = stringResource(R.string.battery_metric_current_now),
-                        value = BatteryDisplayFormatter.formatCurrentMa(snapshot.currentNowMilliAmps),
-                        modifier = Modifier.weight(1f)
-                    )
+
                     MetricTile(
                         label = stringResource(R.string.battery_metric_power),
                         value = BatteryDisplayFormatter.formatPowerW(snapshot.powerNowMilliWatts),
@@ -540,13 +539,24 @@ private fun LiveBatteryStatusCard(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    MetricTile(
+                        label = stringResource(R.string.battery_metric_current_now),
+                        value = BatteryDisplayFormatter.formatCurrentMa(snapshot.currentNowMilliAmps),
+                        modifier = Modifier.weight(1f)
+                    )
                     MetricTile(
                         label = stringResource(R.string.battery_metric_avg_current),
                         value = BatteryDisplayFormatter.formatCurrentMa(snapshot.currentAvgMilliAmps),
                         modifier = Modifier.weight(1f)
                     )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     MetricTile(
                         label = stringResource(R.string.battery_metric_charge),
                         value = BatteryDisplayFormatter.formatChargeMah(snapshot.chargeCounterMilliAh),
@@ -635,7 +645,7 @@ private fun ExportAndStatsCard(
             if (hasData) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     MetricTile(
                         label = stringResource(R.string.battery_metric_avg_drain_current),
@@ -647,7 +657,8 @@ private fun ExportAndStatsCard(
                         value = BatteryDisplayFormatter.formatPowerW(summary.avgDischargePowerMw),
                         modifier = Modifier.weight(1f)
                     )
-                    val drainNumber = BatteryDisplayFormatter.formatDrainNumber(summary.avgDrainPctPerHour)
+                    val drainNumber =
+                        BatteryDisplayFormatter.formatDrainNumber(summary.avgDrainPctPerHour)
                     MetricTile(
                         label = stringResource(R.string.battery_metric_drain_rate),
                         value = if (drainNumber != null) {

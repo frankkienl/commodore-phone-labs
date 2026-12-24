@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,8 +96,8 @@ class MainActivity : ComponentActivity() {
                     listOf(
                         LabTool(
                             id = "browser",
-                            title = "Browser",
-                            subtitle = "Webbrowser met tabbladen, favorieten en downloads",
+                            titleRes = R.string.main_tool_browser_title,
+                            subtitleRes = R.string.main_tool_browser_subtitle,
                             icon = MainIcons.Browser,
                             onClick = {
                                 startActivity(Intent(this@MainActivity, BrowserActivity::class.java))
@@ -104,8 +105,8 @@ class MainActivity : ComponentActivity() {
                         ),
                         LabTool(
                             id = "leds",
-                            title = "Commodore LEDs",
-                            subtitle = "Test en bedien de hardware-LEDs en animaties",
+                            titleRes = R.string.main_tool_leds_title,
+                            subtitleRes = R.string.main_tool_leds_subtitle,
                             icon = MainIcons.Leds,
                             onClick = {
                                 startActivity(Intent(this@MainActivity, LedsActivity::class.java))
@@ -113,8 +114,8 @@ class MainActivity : ComponentActivity() {
                         ),
                         LabTool(
                             id = "qr_scanner",
-                            title = "QR-scanner",
-                            subtitle = "Scan QR-codes met de camera en bekijk geschiedenis",
+                            titleRes = R.string.main_tool_qr_scanner_title,
+                            subtitleRes = R.string.main_tool_qr_scanner_subtitle,
                             icon = MainIcons.QrCode,
                             onClick = {
                                 startActivity(
@@ -124,8 +125,8 @@ class MainActivity : ComponentActivity() {
                         ),
                         LabTool(
                             id = "battery_monitor",
-                            title = "Batterijmonitor",
-                            subtitle = "Log accuniveau op de achtergrond en exporteer data",
+                            titleRes = R.string.main_tool_battery_monitor_title,
+                            subtitleRes = R.string.main_tool_battery_monitor_subtitle,
                             icon = MainIcons.Battery,
                             onClick = {
                                 startActivity(
@@ -151,8 +152,8 @@ class MainActivity : ComponentActivity() {
 
 private data class LabTool(
     val id: String,
-    val title: String,
-    val subtitle: String,
+    @get:StringRes val titleRes: Int,
+    @get:StringRes val subtitleRes: Int,
     val icon: ImageVector,
     val onClick: () -> Unit
 )
@@ -190,7 +191,7 @@ private fun MainScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Commodore Phone Labs",
+                            text = stringResource(R.string.main_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -241,7 +242,7 @@ private fun MainScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Tools & experimenten",
+                        text = stringResource(R.string.main_tools_section_title),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
@@ -325,14 +326,14 @@ private fun LabToolCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = tool.title,
+                    text = stringResource(tool.titleRes),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = tool.subtitle,
+                    text = stringResource(tool.subtitleRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -412,12 +413,12 @@ private fun UpdateSection(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = "App is up-to-date",
+                            text = stringResource(R.string.update_up_to_date),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "Versie ${state.currentVersion}",
+                            text = stringResource(R.string.update_version, state.currentVersion),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -425,7 +426,7 @@ private fun UpdateSection(
                     IconButton(onClick = onCheckForUpdates) {
                         Icon(
                             imageVector = MainIcons.Refresh,
-                            contentDescription = "Controleer op updates",
+                            contentDescription = stringResource(R.string.update_check_button),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -651,29 +652,29 @@ private fun MainScreenPreview() {
             tools = listOf(
                 LabTool(
                     id = "browser",
-                    title = "Browser",
-                    subtitle = "Webbrowser met tabbladen, favorieten en downloads",
+                    titleRes = R.string.main_tool_browser_title,
+                    subtitleRes = R.string.main_tool_browser_subtitle,
                     icon = MainIcons.Browser,
                     onClick = {}
                 ),
                 LabTool(
                     id = "leds",
-                    title = "Commodore LEDs",
-                    subtitle = "Test en bedien de hardware-LEDs en animaties",
+                    titleRes = R.string.main_tool_leds_title,
+                    subtitleRes = R.string.main_tool_leds_subtitle,
                     icon = MainIcons.Leds,
                     onClick = {}
                 ),
                 LabTool(
                     id = "qr_scanner",
-                    title = "QR-scanner",
-                    subtitle = "Scan QR-codes met de camera en bekijk geschiedenis",
+                    titleRes = R.string.main_tool_qr_scanner_title,
+                    subtitleRes = R.string.main_tool_qr_scanner_subtitle,
                     icon = MainIcons.QrCode,
                     onClick = {}
                 ),
                 LabTool(
                     id = "battery_monitor",
-                    title = "Batterijmonitor",
-                    subtitle = "Log accuniveau op de achtergrond en exporteer data",
+                    titleRes = R.string.main_tool_battery_monitor_title,
+                    subtitleRes = R.string.main_tool_battery_monitor_subtitle,
                     icon = MainIcons.Battery,
                     onClick = {}
                 )

@@ -18,14 +18,20 @@
     <string name="common_unknown_error">onbekende fout</string>
 
     <!-- Main Screen & Updater -->
-    <string name="main_open_browser">Open browser</string>
-    <string name="main_open_leds">Open leds</string>
-    <string name="main_open_qr_scanner">Open QR-scanner</string>
-    <string name="main_open_battery_monitor">Open batterijmonitor</string>
+    <string name="main_subtitle">Commodore Phone Labs</string>
+    <string name="main_tools_section_title">Tools &amp; experimenten</string>
+    <string name="main_tool_browser_title">Browser</string>
+    <string name="main_tool_browser_subtitle">Webbrowser met tabbladen, favorieten en downloads</string>
+    <string name="main_tool_leds_title">Commodore LEDs</string>
+    <string name="main_tool_leds_subtitle">Test en bedien de hardware-LEDs en animaties</string>
+    <string name="main_tool_qr_scanner_title">QR-scanner</string>
+    <string name="main_tool_qr_scanner_subtitle">Scan QR-codes met de camera en bekijk geschiedenis</string>
+    <string name="main_tool_battery_monitor_title">Batterijmonitor</string>
+    <string name="main_tool_battery_monitor_subtitle">Log accuniveau op de achtergrond en exporteer data</string>
 
     <string name="update_checking">Controleren op updates…</string>
     <string name="update_version">Versie %1$s</string>
-    <string name="update_up_to_date">Versie %1$s • App is up-to-date</string>
+    <string name="update_up_to_date">App is up-to-date</string>
     <string name="update_check_button">Controleer op updates</string>
     <string name="update_available_title">Update beschikbaar</string>
     <string name="update_new_version">Nieuwe versie: %1$s</string>

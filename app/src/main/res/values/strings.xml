@@ -18,14 +18,20 @@
     <string name="common_unknown_error">unknown error</string>
 
     <!-- Main Screen & Updater -->
-    <string name="main_open_browser">Open browser</string>
-    <string name="main_open_leds">Open LEDs</string>
-    <string name="main_open_qr_scanner">Open QR scanner</string>
-    <string name="main_open_battery_monitor">Open battery monitor</string>
+    <string name="main_subtitle">Commodore Phone Labs</string>
+    <string name="main_tools_section_title">Tools &amp; experiments</string>
+    <string name="main_tool_browser_title">Browser</string>
+    <string name="main_tool_browser_subtitle">Web browser with tabs, favorites, and downloads</string>
+    <string name="main_tool_leds_title">Commodore LEDs</string>
+    <string name="main_tool_leds_subtitle">Test and control hardware LEDs and animations</string>
+    <string name="main_tool_qr_scanner_title">QR Scanner</string>
+    <string name="main_tool_qr_scanner_subtitle">Scan QR codes with the camera and view history</string>
+    <string name="main_tool_battery_monitor_title">Battery Monitor</string>
+    <string name="main_tool_battery_monitor_subtitle">Log battery level in the background and export data</string>
 
     <string name="update_checking">Checking for updates…</string>
     <string name="update_version">Version %1$s</string>
-    <string name="update_up_to_date">Version %1$s • App is up to date</string>
+    <string name="update_up_to_date">App is up to date</string>
     <string name="update_check_button">Check for updates</string>
     <string name="update_available_title">Update available</string>
     <string name="update_new_version">New version: %1$s</string>
